@@ -6,7 +6,7 @@ import {
 } from "@/state";
 import { useAppSelector } from "@/state/redux";
 import { usePathname, useRouter } from "next/navigation";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { debounce } from "lodash";
 import { cleanParams, cn, formatPriceValue } from "@/lib/utils";
@@ -32,6 +32,8 @@ const FiltersBar = () => {
   );
   const viewMode = useAppSelector((state) => state.global.viewMode);
   const [searchInput, setSearchInput] = useState(filters.location);
+
+  useEffect(() => { setSearchInput(filters.location); }, [filters.location]);
 
   const updateURL = debounce((newFilters: FiltersState) => {
     const cleanFilters = cleanParams(newFilters);
@@ -68,6 +70,10 @@ const FiltersBar = () => {
     }
 
     const newFilters = { ...filters, [key]: newValue };
+    if (key === "offer") {
+      newFilters.priceRange = [null, null];
+      newFilters.availableFrom = "any";
+    }
     dispatch(setFilters(newFilters));
     updateURL(newFilters);
   };
@@ -98,9 +104,14 @@ const FiltersBar = () => {
   };
 
   return (
-    <div className="flex justify-between items-center w-full py-5">
+    <div className="flex flex-wrap justify-between items-center w-full py-5">
       {/* Filters */}
-      <div className="flex justify-between items-center gap-4 p-2">
+      <div className="flex flex-wrap items-center gap-4 p-2">
+        <select aria-label="Modalidade" className="rounded-xl border border-primary-400 px-3 py-2"
+          value={filters.offer} onChange={e => handleFilterChange("offer", e.target.value, null)}>
+          <option value="rent">Arrendar</option>
+          <option value="sale">Comprar</option>
+        </select>
         {/* Todos os filtros */}
         <Button
           variant="outline"
@@ -117,7 +128,7 @@ const FiltersBar = () => {
         {/* Search Location */}
         <div className="flex items-center">
           <Input
-            placeholder="Search location"
+            placeholder="Cidade ou bairro"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             className="w-40 rounded-l-xl rounded-r-none border-primary-400 border-r-0"
@@ -146,8 +157,8 @@ const FiltersBar = () => {
               </SelectValue>
             </SelectTrigger>
             <SelectContent className="bg-white">
-              <SelectItem value="any">Renda mínima</SelectItem>
-              {[5000, 10000, 15000, 25000, 50000, 75000, 100000].map((price) => (
+              <SelectItem value="any">Preço mínimo</SelectItem>
+              {(filters.offer === "sale" ? [500000, 1000000, 2500000, 5000000, 10000000] : [5000, 10000, 15000, 25000, 50000, 75000, 100000]).map((price) => (
                 <SelectItem key={price} value={price.toString()}>
                   {price / 1000} mil MT+
                 </SelectItem>
@@ -168,8 +179,8 @@ const FiltersBar = () => {
               </SelectValue>
             </SelectTrigger>
             <SelectContent className="bg-white">
-              <SelectItem value="any">Renda máxima</SelectItem>
-              {[10000, 15000, 25000, 50000, 75000, 100000].map((price) => (
+              <SelectItem value="any">Preço máximo</SelectItem>
+              {(filters.offer === "sale" ? [500000, 1000000, 2500000, 5000000, 10000000] : [10000, 15000, 25000, 50000, 75000, 100000]).map((price) => (
                 <SelectItem key={price} value={price.toString()}>
                   Até {price / 1000} mil MT
                 </SelectItem>
@@ -239,7 +250,7 @@ const FiltersBar = () => {
       </div>
 
       {/* View Mode */}
-      <div className="flex justify-between items-center gap-4 p-2">
+      <div className="flex flex-wrap items-center gap-4 p-2">
         <div className="flex border rounded-xl">
           <Button
             variant="ghost"

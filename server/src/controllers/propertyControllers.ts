@@ -44,6 +44,11 @@ export const getProperties = async (
     if (propertyType && propertyType !== "any" && !Object.values(PropertyType).includes(propertyType as PropertyType)) throw new HttpError(400, "Tipo de imóvel inválido.");
     const whereConditions: Prisma.Sql[] = [Prisma.sql`p."isPublished" = true`];
 
+    const offer = req.query.offer;
+    if (offer !== undefined && offer !== "rent" && offer !== "sale") throw new HttpError(400, "Modalidade inválida.");
+    if (offer === "sale") whereConditions.push(Prisma.sql`p."salePrice" IS NOT NULL`);
+    else if (offer === "rent" || !favoriteIds) whereConditions.push(Prisma.sql`p."salePrice" IS NULL`);
+
     if (req.query.location !== undefined) {
       const location = textField(req.query.location, "Localização");
       const pattern = `%${location}%`;
@@ -60,15 +65,15 @@ export const getProperties = async (
       );
     }
 
-    if (priceMin) {
+    if (priceMin && priceMin !== "any") {
       whereConditions.push(
-        Prisma.sql`p."pricePerMonth" >= ${Number(priceMin)}`
+        Prisma.sql`COALESCE(p."salePrice", p."pricePerMonth") >= ${Number(priceMin)}`
       );
     }
 
-    if (priceMax) {
+    if (priceMax && priceMax !== "any") {
       whereConditions.push(
-        Prisma.sql`p."pricePerMonth" <= ${Number(priceMax)}`
+        Prisma.sql`COALESCE(p."salePrice", p."pricePerMonth") <= ${Number(priceMax)}`
       );
     }
 
@@ -105,7 +110,7 @@ export const getProperties = async (
       whereConditions.push(Prisma.sql`p.amenities @> ${amenitiesArray}::"Amenity"[]`);
     }
 
-    if (availableFrom && availableFrom !== "any") {
+    if (offer !== "sale" && availableFrom && availableFrom !== "any") {
       const availableFromDate =
         typeof availableFrom === "string" ? availableFrom : null;
       if (availableFromDate) {
@@ -215,8 +220,11 @@ export const updateProperty = async (req: Request, res: Response): Promise<void>
   try {
     const id = positiveId(req.params.id);
     const data = propertyUpdates(req.body);
+    const priceScope: Prisma.PropertyWhereInput = {};
+    if (data.salePrice !== undefined) priceScope.salePrice = { not: null };
+    else if (data.pricePerMonth !== undefined || data.securityDeposit !== undefined || data.applicationFee !== undefined) priceScope.salePrice = null;
     // An atomic ownership predicate prevents editing another manager's listing.
-    const result = await prisma.property.updateMany({ where: { id, managerCognitoId: req.user!.id }, data });
+    const result = await prisma.property.updateMany({ where: { id, managerCognitoId: req.user!.id, ...priceScope }, data });
     if (!result.count) throw new HttpError(404, "Imóvel não encontrado.");
     res.json({ id, ...data });
   } catch (error) { respondError(res, error); }
@@ -243,15 +251,26 @@ export const createProperty = async (
 
     const managerCognitoId = req.user!.id;
     const numeric = (key: string, min: number, max: number, integer = false) => {
-      const value = Number(propertyData[key]);
-      if (propertyData[key] === undefined || propertyData[key] === "" || !Number.isFinite(value) || value < min || value > max || (integer && !Number.isInteger(value))) throw new HttpError(400, key + " inválido.");
+      const raw = propertyData[key];
+      const value = Number(raw);
+      if (!((typeof raw === "string" && raw.trim()) || typeof raw === "number") || !Number.isFinite(value) || value < min || value > max || (integer && !Number.isInteger(value))) throw new HttpError(400, key + " inválido.");
     };
     for (const key of ["name", "description"]) textField(propertyData[key], key, key === "description" ? 10000 : 200);
     for (const [key, value] of Object.entries({ address, city, state, country })) textField(value, key);
     if (!["moçambique", "mozambique", "mz"].includes(country.toLowerCase())) throw new HttpError(400, "Indique um imóvel em Moçambique.");
-    numeric("pricePerMonth", 1, 100000000);
-    numeric("securityDeposit", 0, 100000000);
-    numeric("applicationFee", 0, 100000000);
+    const offer = propertyData.offer ?? "rent";
+    if (offer !== "sale" && offer !== "rent") throw new HttpError(400, "Modalidade inválida.");
+    if (offer === "sale") {
+      if (["pricePerMonth", "securityDeposit", "applicationFee"].some(key => propertyData[key] !== undefined)) {
+        throw new HttpError(400, "Indique apenas o preço total de venda.");
+      }
+      numeric("salePrice", 0.01, Number.MAX_SAFE_INTEGER);
+    } else {
+      if (propertyData.salePrice !== undefined) throw new HttpError(400, "Indique apenas a renda mensal.");
+      numeric("pricePerMonth", 1, 100000000);
+      numeric("securityDeposit", 0, 100000000);
+      numeric("applicationFee", 0, 100000000);
+    }
     numeric("beds", 0, 100, true);
     numeric("baths", 0, 100);
     numeric("squareFeet", 1, 10000000, true);
@@ -317,9 +336,10 @@ export const createProperty = async (
             : [],
         isPetsAllowed: propertyData.isPetsAllowed === "true",
         isParkingIncluded: propertyData.isParkingIncluded === "true",
-        pricePerMonth: parseFloat(propertyData.pricePerMonth),
-        securityDeposit: parseFloat(propertyData.securityDeposit),
-        applicationFee: parseFloat(propertyData.applicationFee),
+        pricePerMonth: offer === "rent" ? Number(propertyData.pricePerMonth) : null,
+        salePrice: offer === "sale" ? Number(propertyData.salePrice) : null,
+        securityDeposit: offer === "rent" ? Number(propertyData.securityDeposit) : 0,
+        applicationFee: offer === "rent" ? Number(propertyData.applicationFee) : 0,
         beds: parseInt(propertyData.beds),
         baths: parseFloat(propertyData.baths),
         squareFeet: parseInt(propertyData.squareFeet),

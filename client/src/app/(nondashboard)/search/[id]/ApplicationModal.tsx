@@ -14,6 +14,7 @@ import React from "react";
 import { useForm } from "react-hook-form";
 
 const ApplicationModal = ({
+  isSale,
   isOpen,
   onClose,
   propertyId,
@@ -48,14 +49,14 @@ const ApplicationModal = ({
       tenantCognitoId: authUser.cognitoInfo.userId,
     }).unwrap();
     onClose();
-    } catch { form.setError("root", { message: "Candidatura não enviada. Verifique se já se candidatou e tente novamente." }); }
+    } catch { form.setError("root", { message: "Não foi possível enviar. Verifique se já tem um pedido em curso para este imóvel." }); }
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="bg-white">
         <DialogHeader className="mb-4">
-          <DialogTitle>Candidatar-me a este imóvel</DialogTitle>
+          <DialogTitle>{isSale ? "Contactar o proprietário sobre a compra" : "Candidatar-me a este imóvel"}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
@@ -83,10 +84,10 @@ const ApplicationModal = ({
               type="textarea"
               placeholder="Apresente-se e indique quando pretende visitar"
             />
-            <p className="text-sm">A candidatura e a sua aprovação não criam um contrato nem efectuam cobranças.</p>
+            <p className="text-sm">{isSale ? "O proprietário recebe os contactos que indicar para responder ao seu pedido." : "A candidatura e a sua aprovação não criam um contrato nem efectuam cobranças."}</p>
             {form.formState.errors.root && <p role="alert">{form.formState.errors.root.message}</p>}
             <Button disabled={isSaving} type="submit" className="bg-primary-700 text-white w-full">
-              Enviar candidatura
+              {isSale ? "Enviar pedido de contacto" : "Enviar candidatura"}
             </Button>
           </form>
         </Form>

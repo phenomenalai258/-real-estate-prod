@@ -14,6 +14,16 @@ export default function PropertyEditor({ property }: { property: Property }) {
   const [error, setError] = useState("");
   const [confirmWithdrawal, setConfirmWithdrawal] = useState(false);
 
+  const isSale = property.salePrice != null;
+
+  const pricingFields = isSale
+    ? ([["salePrice", "Preço total de venda (MT)", 0.01]] as const)
+    : ([
+        ["pricePerMonth", "Renda mensal (MT)", 1],
+        ["securityDeposit", "Caução (MT)", 0],
+        ["applicationFee", "Taxa de candidatura indicada (MT)", 0],
+      ] as const);
+
   async function save(changes: PropertyChanges) {
     setNotice(""); setError("");
     try {
@@ -35,16 +45,14 @@ export default function PropertyEditor({ property }: { property: Property }) {
       event.preventDefault();
       const data = new FormData(event.currentTarget);
       void save({ name: String(data.get("name")), description: String(data.get("description")),
-        pricePerMonth: Number(data.get("pricePerMonth")), securityDeposit: Number(data.get("securityDeposit")), applicationFee: Number(data.get("applicationFee")),
+        ...(isSale ? { salePrice: Number(data.get("salePrice")) } : { pricePerMonth: Number(data.get("pricePerMonth")), securityDeposit: Number(data.get("securityDeposit")), applicationFee: Number(data.get("applicationFee")) }),
         isPetsAllowed: data.get("isPetsAllowed") === "on", isParkingIncluded: data.get("isParkingIncluded") === "on" });
     }}>
       <fieldset disabled={isLoading} className="space-y-5">
         <div className="space-y-2"><Label htmlFor="property-name">Título do anúncio</Label><Input id="property-name" name="name" required maxLength={200} defaultValue={property.name} /></div>
         <div className="space-y-2"><Label htmlFor="property-description">Descrição e condições</Label><Textarea id="property-description" name="description" required maxLength={10000} rows={6} defaultValue={property.description} /></div>
         <div className="grid gap-4 sm:grid-cols-3">
-          {([
-            ["pricePerMonth", "Renda mensal (MT)", 1], ["securityDeposit", "Caução (MT)", 0], ["applicationFee", "Taxa de candidatura indicada (MT)", 0],
-          ] as const).map(([name, label, min]) => <div className="space-y-2" key={name}><Label htmlFor={name}>{label}</Label><Input id={name} name={name} type="number" required min={min} max={100000000} step="0.01" defaultValue={property[name]} /></div>)}
+          {pricingFields.map(([name, label, min]) => <div className="space-y-2" key={name}><Label htmlFor={name}>{label}</Label><Input id={name} name={name} type="number" required min={min} max={isSale ? Number.MAX_SAFE_INTEGER : 100000000} step="0.01" defaultValue={property[name] ?? ""} /></div>)}
         </div>
         <p className="text-sm text-gray-600">A socasas ainda não cobra estes valores. As condições são combinadas directamente entre as partes.</p>
         <div className="flex flex-wrap gap-5">

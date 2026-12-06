@@ -19,13 +19,13 @@ const Applications = () => {
   });
 
   if (isLoading) return <Loading />;
-  if (isError || !applications) return <div>Error fetching applications</div>;
+  if (isError || !applications) return <div>Não foi possível carregar os pedidos.</div>;
 
   return (
     <div className="dashboard-container">
       <Header
-        title="Candidaturas"
-        subtitle="Acompanhe as suas candidaturas a imóveis"
+        title="Candidaturas e contactos"
+        subtitle="Acompanhe os seus pedidos de arrendamento e compra."
       />
       <div className="w-full">
         {applications?.map((application) => (
@@ -38,17 +38,17 @@ const Applications = () => {
               {application.status === "Approved" ? (
                 <div className="bg-green-100 p-4 text-green-700 grow flex items-center">
                   <CircleCheckBig className="w-5 h-5 mr-2" />
-                  Candidatura aprovada. Contacte o proprietário para combinar a visita e as condições.
+                  Pedido aceite. Contacte o proprietário para combinar a visita e as condições.
                 </div>
               ) : application.status === "Pending" ? (
                 <div className="bg-yellow-100 p-4 text-yellow-700 grow flex items-center">
                   <Clock className="w-5 h-5 mr-2" />
-                  A sua candidatura está em análise
+                  O seu pedido está em análise
                 </div>
               ) : (
                 <div className="bg-red-100 p-4 text-red-700 grow flex items-center">
                   <XCircle className="w-5 h-5 mr-2" />
-                  A sua candidatura foi recusada
+                  O seu pedido foi recusado
                 </div>
               )}
 

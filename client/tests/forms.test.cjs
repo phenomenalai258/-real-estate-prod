@@ -15,8 +15,8 @@ function load(relative) {
  return mod.exports;
 }
 const {propertySchema,applicationSchema}=load('lib/schemas.ts');
-const {formatMoney,formatArea}=load('lib/locale.ts');
-const property={name:'Apartamento em Maputo',description:'Arrendamento mensal',pricePerMonth:15000,securityDeposit:0,applicationFee:0,isPetsAllowed:false,isParkingIncluded:true,photoUrls:[new File(['photo'],'photo.jpg',{type:'image/jpeg'})],amenities:'',highlights:'',beds:2,baths:1,squareFeet:80,propertyType:'Apartment',address:'Rua de teste',city:'Maputo',state:'Maputo',country:'Moçambique',postalCode:'',latitude:-25.9692,longitude:32.5732};
+const {formatMoney,formatArea,formatListingPrice}=load('lib/locale.ts');
+const property={name:'Apartamento em Maputo',description:'Arrendamento mensal',offer:'rent',price:15000,securityDeposit:0,applicationFee:0,isPetsAllowed:false,isParkingIncluded:true,photoUrls:[new File(['photo'],'photo.jpg',{type:'image/jpeg'})],amenities:'',highlights:'',beds:2,baths:1,squareFeet:80,propertyType:'Apartment',address:'Rua de teste',city:'Maputo',state:'Maputo',country:'Moçambique',postalCode:'',latitude:-25.9692,longitude:32.5732};
 test('monthly property accepts zero deposit/fee, optional postal code and decimal coordinates',()=>{
  assert.equal(propertySchema.parse(property).securityDeposit,0);
 });
@@ -44,4 +44,12 @@ test('hosting validation requires AWS configuration but never prints secret valu
   const result=spawnSync(process.execPath,[script],{env:{...configured,NEXT_PUBLIC_API_BASE_URL:value},encoding:'utf8'});
   assert.equal(result.status,1);assert.ok(!result.stderr.includes('secret-value'));
  }
+});
+
+test('sale form accepts the owner price and distinguishes it from monthly rent', () => {
+  const sale = {...property, offer:'sale', price:2750000.50};
+  assert.equal(propertySchema.parse(sale).price, 2750000.50);
+  for (const price of ['', 0, -1]) assert.equal(propertySchema.safeParse({...sale, price}).success, false);
+  assert.match(formatListingPrice({salePrice:sale.price, pricePerMonth:null}), /MT.*Venda/);
+  assert.match(formatListingPrice({salePrice:null, pricePerMonth:15000}), /MT.*mês/);
 });

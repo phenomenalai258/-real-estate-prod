@@ -24,10 +24,12 @@ const FiltersFull = () => {
   const router = useRouter();
   const pathname = usePathname();
   const filters = useAppSelector((state) => state.global.filters);
-  const [localFilters, setLocalFilters] = useState(initialState.filters);
+  const [localFilters, setLocalFilters] = useState(filters);
   const isFiltersFullOpen = useAppSelector(
     (state) => state.global.isFiltersFullOpen
   );
+
+  React.useEffect(() => { setLocalFilters(filters); }, [filters]);
 
   const updateURL = debounce((newFilters: FiltersState) => {
     const cleanFilters = cleanParams(newFilters);
@@ -93,10 +95,10 @@ const FiltersFull = () => {
       <div className="flex flex-col space-y-6">
         {/* Location */}
         <div>
-          <h4 className="font-bold mb-2">Location</h4>
+          <h4 className="font-bold mb-2">Localização</h4>
           <div className="flex items-center">
             <Input
-              placeholder="Enter location"
+              placeholder="Cidade ou bairro"
               value={localFilters.location}
               onChange={(e) =>
                 setLocalFilters((prev) => ({
@@ -144,25 +146,18 @@ const FiltersFull = () => {
 
         {/* Price Range */}
         <div>
-          <h4 className="font-bold mb-2">Renda mensal (MT)</h4>
-          <Slider
-            min={0}
-            max={100000}
-            step={100}
-            value={[
-              localFilters.priceRange[0] ?? 0,
-              localFilters.priceRange[1] ?? 100000,
-            ]}
-            onValueChange={(value: any) =>
-              setLocalFilters((prev) => ({
-                ...prev,
-                priceRange: value as [number, number],
-              }))
-            }
-          />
-          <div className="flex justify-between mt-2">
-            <span>{localFilters.priceRange[0] ?? 0} MT</span>
-            <span>{localFilters.priceRange[1] ?? 100000} MT</span>
+          <h4 className="font-bold mb-2">{localFilters.offer === "sale" ? "Preço total de venda (MT)" : "Renda mensal (MT)"}</h4>
+          <div className="flex gap-2">
+            {(["Mínimo", "Máximo"] as const).map((label, index) => (
+              <label key={label} className="min-w-0">{label}
+                <Input type="number" min={0} step="0.01" value={localFilters.priceRange[index] ?? ""}
+                  onChange={event => {
+                    const range: FiltersState["priceRange"] = [...localFilters.priceRange];
+                    range[index] = event.target.value === "" ? null : Number(event.target.value);
+                    setLocalFilters({ ...localFilters, priceRange: range });
+                  }} />
+              </label>
+            ))}
           </div>
         </div>
 
@@ -259,7 +254,7 @@ const FiltersFull = () => {
         </div>
 
         {/* Available From */}
-        <div>
+        {localFilters.offer === "rent" && <div>
           <h4 className="font-bold mb-2">Disponível a partir de</h4>
           <Input
             type="date"
@@ -276,7 +271,7 @@ const FiltersFull = () => {
             }
             className="rounded-xl"
           />
-        </div>
+        </div>}
 
         {/* Aplicar and Reset buttons */}
         <div className="flex gap-4 mt-6">
@@ -284,7 +279,7 @@ const FiltersFull = () => {
             onClick={handleSubmit}
             className="flex-1 bg-primary-700 text-white rounded-xl"
           >
-            APPLY
+            Aplicar
           </Button>
           <Button
             onClick={handleReset}

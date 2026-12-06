@@ -21,7 +21,7 @@ const NewProperty = () => {
     defaultValues: {
       name: "",
       description: "",
-      pricePerMonth: 15000,
+      offer: "rent",
       securityDeposit: 0,
       applicationFee: 0,
       isPetsAllowed: true,
@@ -42,6 +42,8 @@ const NewProperty = () => {
     },
   });
 
+  const isSale = form.watch("offer") === "sale";
+
   const onSubmit = async (data: PropertyFormData) => {
     if (!authUser?.cognitoInfo?.userId) {
       throw new Error("No manager ID found");
@@ -49,7 +51,11 @@ const NewProperty = () => {
 
     const formData = new FormData();
     Object.entries(data).forEach(([key, value]) => {
-      if (key === "photoUrls") {
+      if (key === "price") {
+        formData.append(data.offer === "sale" ? "salePrice" : "pricePerMonth", String(value));
+      } else if (data.offer === "sale" && (key === "applicationFee" || key === "securityDeposit")) {
+        return;
+      } else if (key === "photoUrls") {
         const files = value as File[];
         files.forEach((file: File) => {
           formData.append("photos", file);
@@ -77,7 +83,7 @@ const NewProperty = () => {
     <div className="dashboard-container">
       <Header
         title="Publicar imóvel"
-        subtitle="Adicione as fotografias, localização e condições do arrendamento mensal"
+        subtitle="Adicione as fotografias, localização e condições de venda ou arrendamento"
       />
       <div className="bg-white rounded-xl p-6">
         <Form {...form}>
@@ -103,12 +109,24 @@ const NewProperty = () => {
             {/* Fees */}
             <div className="space-y-6">
               <h2 className="text-lg font-semibold mb-4">Valores indicados pelo proprietário</h2>
+              <label className="block text-sm font-medium">
+                Modalidade
+                <select className="mt-2 block w-full rounded-md border p-3"
+                  {...form.register("offer", { onChange: () => {
+                    form.resetField("price");
+                    form.resetField("securityDeposit");
+                    form.resetField("applicationFee");
+                  } })}>
+                  <option value="rent">Arrendamento mensal</option>
+                  <option value="sale">Venda</option>
+                </select>
+              </label>
               <CustomFormField
-                name="pricePerMonth"
-                label="Renda mensal (MT)"
+                name="price"
+                label={isSale ? "Preço total de venda (MT)" : "Renda mensal (MT)"}
                 type="number"
               />
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {!isSale && <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <CustomFormField
                   name="securityDeposit"
                   label="Caução (MT)"
@@ -119,7 +137,7 @@ const NewProperty = () => {
                   label="Taxa de candidatura (MT)"
                   type="number"
                 />
-              </div>
+              </div>}
             </div>
 
             <hr className="my-6 border-gray-200" />

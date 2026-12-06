@@ -4,7 +4,7 @@ import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { useAppSelector } from "@/state/redux";
 import { useGetPropertiesQuery } from "@/state/api";
-import { formatMoney } from "@/lib/locale";
+import { formatListingPrice } from "@/lib/locale";
 
 const token = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
 export default function Map() {
@@ -21,7 +21,7 @@ export default function Map() {
       // User content must never enter setHTML: prevents stored XSS.
       link.textContent = property.name;
       const price = document.createElement("p");
-      price.textContent = formatMoney(property.pricePerMonth) + " / mês";
+      price.textContent = formatListingPrice(property);
       node.append(link, price);
       new mapboxgl.Marker().setLngLat([property.location.coordinates.longitude, property.location.coordinates.latitude])
         .setPopup(new mapboxgl.Popup().setDOMContent(node)).addTo(map);

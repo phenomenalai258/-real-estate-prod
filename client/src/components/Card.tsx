@@ -1,5 +1,5 @@
 import { formatArea } from "@/lib/locale";
-import { formatMoney } from "@/lib/locale";
+import { formatListingPrice } from "@/lib/locale";
 import { Bath, Bed, Heart, House, Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -85,8 +85,7 @@ const Card = ({
             </span>
           </div>
           <p className="text-lg font-bold mb-3">
-            {formatMoney(property.pricePerMonth)}{" "}
-            <span className="text-gray-600 text-base font-normal"> /mês</span>
+            {formatListingPrice(property)}
           </p>
         </div>
         <hr />

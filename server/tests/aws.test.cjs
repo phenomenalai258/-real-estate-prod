@@ -42,3 +42,28 @@ test('database failure cleans uploaded object keys, not CDN URLs',async()=>{
  const res=response();await createProperty(request(),res);assert.equal(res.statusCode,500);
  assert.equal(cleanup.Bucket,'test-private-bucket');assert.match(cleanup.Delete.Objects[0].Key,/^properties\/[a-f0-9-]+$/);
 });
+
+test('publication stores the total sale price and rejects mixed or missing prices', async () => {
+  configure();
+  const listing = request();
+  Object.assign(listing.body, {offer:'sale', salePrice:'2750000.50'});
+  for (const key of ['pricePerMonth', 'applicationFee', 'securityDeposit']) delete listing.body[key];
+  let uploads = 0;
+  stub(Upload.prototype, 'done', async () => { uploads++; return {}; });
+  stub(prisma, '$transaction', async fn => fn({
+    $queryRaw: async () => [{id:1}],
+    property: {create: async ({data}) => data},
+  }));
+  const result = response();
+  await createProperty(listing, result);
+  assert.equal(result.statusCode, 201);
+  assert.equal(result.body.salePrice, 2750000.50);
+  assert.equal(result.body.pricePerMonth, null);
+  assert.equal(result.body.applicationFee, 0);
+  for (const invalid of [{offer:'night'}, {offer:'rent'}, {salePrice:''}, {salePrice:'Infinity'}, {pricePerMonth:'10'}, {securityDeposit:'10'}]) {
+    const rejected = response();
+    await createProperty({...listing,body:{...listing.body,...invalid}}, rejected);
+    assert.equal(rejected.statusCode, 400);
+  }
+  assert.equal(uploads, 1);
+});

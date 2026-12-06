@@ -90,7 +90,7 @@ const Navbar = () => {
         </div>
         {!isDashboardPage && (
           <p className="text-primary-200 hidden md:block">
-            Arrendamento mensal em Moçambique
+            Venda e arrendamento em Moçambique
           </p>
         )}
         <div className="flex items-center gap-5">

@@ -69,7 +69,8 @@ model Property {
   id                Int          @id @default(autoincrement())
   name              String
   description       String
-  pricePerMonth     Float
+  pricePerMonth     Float?
+  salePrice         Float?
   securityDeposit   Float
   applicationFee    Float
   photoUrls         String[]

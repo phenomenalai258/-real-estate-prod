@@ -1,6 +1,6 @@
 # socasas
 
-Plataforma imobiliária para Moçambique, começando por Maputo. Âmbito confirmado: compra/venda e arrendamento, com modalidade e preço escolhidos pelo proprietário. O fluxo implementado actualmente é o arrendamento mensal; a modalidade de venda continua pendente.
+Plataforma imobiliária para Moçambique, começando por Maputo. Âmbito confirmado: compra/venda e arrendamento, com modalidade e preço escolhidos pelo proprietário. O proprietário escolhe a modalidade ao criar o anúncio e pode editar o preço depois. Na venda, o interessado envia um pedido de contacto. No arrendamento, envia uma candidatura.
 
 ## Estado desta etapa
 
@@ -9,6 +9,10 @@ Base original preservada: `master`, commit `32828d842dc3b82c14cf45ffe1ea3d620c4c
 Ver [como continuar o desenvolvimento no GitHub](docs/github-workflow.md). A branch `master` deve permanecer como referência do código original; não juntar nela as alterações da socasas sem nova decisão explícita.
 
 A aprovação de uma candidatura manifesta interesse e **não cria um contrato, residência ou pagamento**. O arrendamento por noite fica fora da primeira versão.
+
+### Venda e arrendamento
+
+Aplicar a migração `20261206000100_property_sale` e gerar o cliente Prisma antes de executar esta versão. Os anúncios existentes mantêm a renda mensal e a pesquisa continua a abrir em arrendamento. A opção Comprar usa o preço total em meticais. Um anúncio tem uma única modalidade para preservar o contexto dos contactos recebidos. O proprietário pode retirar o anúncio e criar outro se passar de arrendamento para venda ou vice-versa.
 
 ### Continuação de 17 de Novembro de 2026
 
