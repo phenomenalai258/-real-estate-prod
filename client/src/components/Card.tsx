@@ -44,6 +44,9 @@ const Card = ({
         {showFavoriteButton && (
           <button
             className="absolute bottom-4 right-4 bg-white hover:bg-white/90 rounded-full p-2 cursor-pointer"
+            type="button"
+            aria-label={`Favorito: ${property.name}`}
+            aria-pressed={isFavorite}
             onClick={onFavoriteToggle}
           >
             <Heart

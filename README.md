@@ -60,6 +60,6 @@ Ver `docs/launch-plan.md` para decisões e tarefas ainda pendentes.
 
 ## Dependências de segurança
 
-Next.js foi actualizado para 15.5.28. PostCSS 8.5.32 e brace-expansion 1.1.21 são fixados por overrides para eliminar dependências transitivas antigas. Os formulários usam Zod 4 e o resolver compatível. Manter package.json e package-lock.json sincronizados. A integração Amplify ainda emite um aviso de peer dependency de @xstate/react com React 19; validar login real antes do lançamento.
+Next.js e a configuração de lint usam a versão 15.5.29. PostCSS 8.5.32 e brace-expansion 1.1.21 são fixados por overrides para eliminar dependências transitivas antigas. Os formulários usam Zod 4 e o resolver compatível. Manter package.json e package-lock.json sincronizados. A integração Amplify ainda emite um aviso de peer dependency de @xstate/react com React 19; validar login real antes do lançamento.
 
 Num contentor de produção, definir HOST=0.0.0.0 explicitamente; localmente a API escuta apenas em 127.0.0.1. Não usar as credenciais do compose local em produção.

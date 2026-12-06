@@ -74,7 +74,7 @@ const Listings = () => {
                   ) || false
                 }
                 onFavoriteToggle={() => handleFavoriteToggle(property.id)}
-                showFavoriteButton={!!authUser}
+                showFavoriteButton={authUser?.userRole === "tenant"}
                 propertyLink={`/search/${property.id}`}
               />
             ) : (
@@ -87,7 +87,7 @@ const Listings = () => {
                   ) || false
                 }
                 onFavoriteToggle={() => handleFavoriteToggle(property.id)}
-                showFavoriteButton={!!authUser}
+                showFavoriteButton={authUser?.userRole === "tenant"}
                 propertyLink={`/search/${property.id}`}
               />
             )
