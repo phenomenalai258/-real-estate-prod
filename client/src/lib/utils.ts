@@ -13,7 +13,7 @@ export function formatEnumString(str: string) {
 }
 
 export function formatPriceValue(value: number | null, isMin: boolean) {
-  if (value === null) return isMin ? "Renda mínima" : "Renda máxima";
+  if (value === null) return isMin ? "Preço mínimo" : "Preço máximo";
   return (isMin ? "Desde " : "Até ") + formatMoney(value);
 }
 

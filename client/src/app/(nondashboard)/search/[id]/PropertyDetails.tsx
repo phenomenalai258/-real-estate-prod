@@ -22,7 +22,7 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
     <div className="mb-6">
       {/* Amenities */}
       <div>
-        <h2 className="text-xl font-semibold my-3">Property Amenities</h2>
+        <h2 className="text-xl font-semibold my-3">Comodidades</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
           {property.amenities.map((amenity: AmenityEnum) => {
             const Icon = AmenityIcons[amenity as AmenityEnum] || HelpCircle;
@@ -65,23 +65,22 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
         </div>
       </div>
 
-      {/* Tabs Section */}
-      <div>
+      {/* Rental conditions */}
+      {property.salePrice == null && <div>
         <h3 className="text-xl font-semibold text-primary-800 dark:text-primary-100 mb-5">
-          Fees and Policies
+          Condições do arrendamento
         </h3>
         <p className="text-sm text-primary-600 dark:text-primary-300 mt-2">
-          The fees below are based on community-supplied data and may exclude
-          additional fees and utilities.
+          Valores indicados pelo proprietário.
         </p>
         <Tabs defaultValue="required-fees" className="mt-8">
           <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="required-fees">Required Fees</TabsTrigger>
-            <TabsTrigger value="pets">Pets</TabsTrigger>
-            <TabsTrigger value="parking">Parking</TabsTrigger>
+            <TabsTrigger value="required-fees">Valores</TabsTrigger>
+            <TabsTrigger value="pets">Animais</TabsTrigger>
+            <TabsTrigger value="parking">Estacionamento</TabsTrigger>
           </TabsList>
           <TabsContent value="required-fees" className="w-1/3">
-            <p className="font-semibold mt-5 mb-2">One time move in fees</p>
+            <p className="font-semibold mt-5 mb-2">Custos iniciais</p>
             <hr />
             <div className="flex justify-between py-2 bg-secondary-50">
               <span className="text-primary-700 font-medium">
@@ -104,17 +103,16 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
           </TabsContent>
           <TabsContent value="pets">
             <p className="font-semibold mt-5 mb-2">
-              Pets are {property.isPetsAllowed ? "allowed" : "not allowed"}
+              {property.isPetsAllowed ? "Aceita animais" : "Não aceita animais"}
             </p>
           </TabsContent>
           <TabsContent value="parking">
             <p className="font-semibold mt-5 mb-2">
-              Parking is{" "}
-              {property.isParkingIncluded ? "included" : "not included"}
+              {property.isParkingIncluded ? "Estacionamento incluído" : "Estacionamento não incluído"}
             </p>
           </TabsContent>
         </Tabs>
-      </div>
+      </div>}
     </div>
   );
 };

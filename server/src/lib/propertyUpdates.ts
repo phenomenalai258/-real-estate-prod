@@ -5,13 +5,19 @@ import { HttpError, textField } from "./http";
 export function propertyUpdates(body: unknown) {
   if (!body || typeof body !== "object" || Array.isArray(body)) throw new HttpError(400, "Alterações inválidas.");
   const input = body as Record<string, unknown>;
-  const allowed = ["name", "description", "pricePerMonth", "securityDeposit", "applicationFee", "isPetsAllowed", "isParkingIncluded", "isPublished"];
+  const allowed = ["name", "description", "salePrice", "pricePerMonth", "securityDeposit", "applicationFee", "isPetsAllowed", "isParkingIncluded", "isPublished"];
   if (!Object.keys(input).length || Object.keys(input).some(key => !allowed.includes(key))) throw new HttpError(400, "Escolha apenas os campos editáveis do anúncio.");
   const data: {
-    name?: string; description?: string; pricePerMonth?: number;
+    name?: string; description?: string; pricePerMonth?: number; salePrice?: number;
     securityDeposit?: number; applicationFee?: number; isPetsAllowed?: boolean;
     isParkingIncluded?: boolean; isPublished?: boolean;
   } = {};
+  if ("salePrice" in input) {
+    if (["pricePerMonth", "securityDeposit", "applicationFee"].some(key => key in input)) throw new HttpError(400, "Indique apenas o preço de venda.");
+    const price = input.salePrice;
+    if (typeof price !== "number" || !Number.isFinite(price) || price < 0.01 || price > Number.MAX_SAFE_INTEGER) throw new HttpError(400, "Preço de venda inválido.");
+    data.salePrice = price;
+  }
   for (const key of ["name", "description"] as const) {
     if (key in input) data[key] = textField(input[key], key === "name" ? "Título" : "Descrição", key === "name" ? 200 : 10000);
   }

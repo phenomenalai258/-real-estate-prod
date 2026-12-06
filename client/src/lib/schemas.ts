@@ -4,7 +4,8 @@ import { PropertyTypeEnum } from "@/lib/constants";
 export const propertySchema = z.object({
   name: z.string().min(1, "Indique o nome"),
   description: z.string().min(1, "Indique a descrição"),
-  pricePerMonth: z.coerce.number<number>().positive().min(0).int(),
+  offer: z.enum(["rent", "sale"]),
+  price: z.coerce.number<number>().min(0.01, "Indique um preço positivo").max(Number.MAX_SAFE_INTEGER),
   securityDeposit: z.coerce.number<number>().min(0),
   applicationFee: z.coerce.number<number>().min(0),
   isPetsAllowed: z.boolean(),
@@ -25,7 +26,7 @@ export const propertySchema = z.object({
   postalCode: z.string(),
   latitude: z.coerce.number<number>().min(-90).max(90),
   longitude: z.coerce.number<number>().min(-180).max(180),
-});
+}).refine(data => data.offer === "sale" || (data.price >= 1 && data.price <= 100000000), { path: ["price"], message: "Indique uma renda entre 1 e 100 000 000 MT." });
 
 export type PropertyFormData = z.infer<typeof propertySchema>;
 

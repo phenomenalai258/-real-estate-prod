@@ -11,7 +11,7 @@ test("PostGIS: concurrent applications and approvals never create automatic leas
   const { updateProperty, getProperty, getManagedProperty, getProperties } = require("../src/controllers/propertyControllers");
   const { getTenant, addFavoriteProperty, removeFavoriteProperty } = require("../src/controllers/tenantControllers");
   const prefix = "integration-" + randomUUID();
-  let locationId, propertyId;
+  let locationId, propertyId, saleId;
   try {
     await prisma.manager.create({data:{cognitoId:prefix+"-owner",name:"Teste",email:"owner@example.com",phoneNumber:""}});
     await prisma.tenant.create({data:{cognitoId:prefix+"-tenant",name:"Teste",email:"tenant@example.com",phoneNumber:""}});
@@ -19,7 +19,44 @@ test("PostGIS: concurrent applications and approvals never create automatic leas
     locationId=location.id;
     const property=await prisma.property.create({data:{name:prefix,description:"Teste descartável",pricePerMonth:15000,securityDeposit:0,applicationFee:0,photoUrls:[],amenities:[],highlights:[],beds:1,baths:1,squareFeet:1000,propertyType:"Apartment",locationId,managerCognitoId:prefix+"-owner"}});
     propertyId=property.id;
+    const sale = await prisma.property.create({data:{
+      name:prefix+"-sale", description:"Venda", salePrice:2750000, securityDeposit:0, applicationFee:0,
+      beds:2, baths:1, squareFeet:1200, propertyType:"Apartment", locationId, managerCognitoId:prefix+"-owner",
+    }});
+    saleId = sale.id;
+    assert.equal(property.salePrice, null);
+    assert.equal(sale.pricePerMonth, null);
+    const criteria = {location:prefix};
+    for (const [query, ids] of [
+      [criteria, [propertyId]], [{...criteria,offer:"rent"}, [propertyId]],
+      [{...criteria,offer:"sale",priceMin:"2500000",priceMax:"3000000"}, [saleId]],
+      [{...criteria,offer:"sale",priceMax:"2500000"}, []],
+      [{favoriteIds:[propertyId,saleId].join(",")}, [propertyId,saleId]],
+    ]) {
+      const found = res();
+      await getProperties({query},found);
+      assert.equal(found.statusCode,200);
+      assert.deepEqual(found.body.map(row => row.id).sort((a,b) => a-b),ids);
+    }
+    const saleOwner = {user:{id:prefix+"-owner",role:"manager"},params:{id:String(saleId)}};
+    const editedSale = res();
+    await updateProperty({...saleOwner,body:{salePrice:2950000}},editedSale);
+    assert.equal(editedSale.statusCode,200);
+    const wrongPrice = res();
+    await updateProperty({...saleOwner,body:{pricePerMonth:500}},wrongPrice);
+    assert.equal(wrongPrice.statusCode,404);
     const request={user:{id:prefix+"-tenant",role:"tenant"},body:{propertyId,name:"Teste",email:"tenant@example.com",phoneNumber:"841234567",status:"Approved"}};
+    const inquiry = res();
+    await createApplication({...request,body:{...request.body,propertyId:saleId}},inquiry);
+    assert.equal(inquiry.statusCode,201);
+    const decision = res();
+    await updateApplicationStatus({...saleOwner,params:{id:String(inquiry.body.id)},body:{status:"Approved"}},decision);
+    assert.equal(decision.statusCode,200);
+    assert.equal(decision.body.leaseId,null);
+    assert.equal(await prisma.lease.count({where:{propertyId:saleId}}),0);
+    const inbox = res();
+    await listApplications(saleOwner,inbox);
+    assert.equal(inbox.body[0].property.salePrice,2950000);
     const responses=[res(),res()];
     await Promise.all(responses.map(response=>createApplication(request,response)));
     assert.deepEqual(responses.map(r=>r.statusCode).sort(),[201,409]);
@@ -66,6 +103,10 @@ test("PostGIS: concurrent applications and approvals never create automatic leas
     assert.equal(removed.statusCode, 200);
     assert.deepEqual(removed.body.favorites, []);
   } finally {
+    if (saleId) {
+      await prisma.application.deleteMany({where:{propertyId:saleId}});
+      await prisma.property.delete({where:{id:saleId}});
+    }
     if(propertyId) {
       await prisma.application.deleteMany({where:{propertyId}});
       await prisma.property.delete({where:{id:propertyId}});

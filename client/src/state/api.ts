@@ -11,7 +11,7 @@ import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { fetchAuthSession, getCurrentUser } from "aws-amplify/auth";
 import { FiltersState } from ".";
 
-export type PropertyChanges = Partial<Pick<Property, "name" | "description" | "pricePerMonth" | "securityDeposit" | "applicationFee" | "isPetsAllowed" | "isParkingIncluded" | "isPublished">>;
+export type PropertyChanges = Partial<Pick<Property, "name" | "description" | "salePrice" | "pricePerMonth" | "securityDeposit" | "applicationFee" | "isPetsAllowed" | "isParkingIncluded" | "isPublished">>;
 
 export const api = createApi({
   baseQuery: fetchBaseQuery({
@@ -86,6 +86,7 @@ export const api = createApi({
       query: (filters) => {
         const params = cleanParams({
           location: filters.location,
+          offer: filters.offer,
           priceMin: filters.priceRange?.[0],
           priceMax: filters.priceRange?.[1],
           beds: filters.beds,
@@ -358,7 +359,7 @@ export const api = createApi({
       invalidatesTags: ["Applications"],
       async onQueryStarted(_, { queryFulfilled }) {
         await withToast(queryFulfilled, {
-          success: "Candidatura enviada.",
+          success: "Pedido enviado ao proprietário.",
           error: "Não foi possível enviar a candidatura.",
         });
       },

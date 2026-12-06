@@ -1,4 +1,4 @@
-import { formatMoney } from "@/lib/locale";
+import { formatListingPrice } from "@/lib/locale";
 import { Mail, MapPin, PhoneCall } from "lucide-react";
 import Image from "next/image";
 import React, { useState } from "react";
@@ -47,8 +47,7 @@ const ApplicationCard = ({
               </div>
             </div>
             <div className="text-xl font-semibold">
-              {formatMoney(application.property.pricePerMonth)}{" "}
-              <span className="text-sm font-normal">/ mês</span>
+              {formatListingPrice(application.property)}
             </div>
           </div>
         </div>
@@ -69,6 +68,7 @@ const ApplicationCard = ({
             </div>
             <hr className="mt-3" />
           </div>
+          {application.property.salePrice == null && <>
           <div className="flex justify-between">
             <span className="text-gray-500">Início:</span>{" "}
             {application.lease?.startDate ? new Date(application.lease.startDate).toLocaleDateString("pt-MZ") : "Por acordar"}
@@ -77,6 +77,7 @@ const ApplicationCard = ({
             <span className="text-gray-500">Fim:</span>{" "}
             {application.lease?.endDate ? new Date(application.lease.endDate).toLocaleDateString("pt-MZ") : "Por acordar"}
           </div>
+          </>}
           <div className="flex justify-between">
             <span className="text-gray-500">Pagamentos:</span>{" "}
             {"Sem cobrança na plataforma"}
@@ -90,7 +91,7 @@ const ApplicationCard = ({
         <div className="flex flex-col justify-start gap-5 w-full lg:basis-3/12 lg:h-48 py-2">
           <div>
             <div className="text-lg font-semibold">
-              {userType === "manager" ? "Tenant" : "Manager"}
+              {userType === "manager" ? "Interessado" : "Proprietário"}
             </div>
             <hr className="mt-3" />
           </div>

@@ -24,7 +24,7 @@ const Properties = () => {
     <div className="dashboard-container">
       <Header
         title="Os meus imóveis"
-        subtitle="Consulte, edite e retire os seus anúncios de arrendamento mensal"
+        subtitle="Consulte, edite e retire os seus anúncios"
       />
       <Link href="/managers/newproperty" className="inline-block mb-6 underline">Publicar um imóvel</Link>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">

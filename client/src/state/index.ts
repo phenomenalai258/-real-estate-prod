@@ -1,14 +1,15 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 export interface FiltersState {
+  offer: "rent" | "sale";
   location: string;
   beds: string;
   baths: string;
   propertyType: string;
   amenities: string[];
   availableFrom: string;
-  priceRange: [number, number] | [null, null];
-  squareFeet: [number, number] | [null, null];
+  priceRange: [number | null, number | null];
+  squareFeet: [number | null, number | null];
   coordinates: [number, number];
 }
 
@@ -20,6 +21,7 @@ interface InitialStateTypes {
 
 export const initialState: InitialStateTypes = {
   filters: {
+    offer: "rent",
     location: "Maputo",
     beds: "any",
     baths: "any",

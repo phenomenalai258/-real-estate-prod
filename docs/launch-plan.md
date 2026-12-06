@@ -2,7 +2,7 @@
 
 ## Âmbito aprovado
 
-Compra/venda e arrendamento em Moçambique, começando por Maputo, com modalidade e preço escolhidos pelo proprietário. O fluxo actual implementa arrendamento mensal; acrescentar venda à criação/edição, pesquisa, preços e pedidos de contacto antes de anunciar essa modalidade. Proprietários/gestores publicam imóveis; interessados candidatam-se; proprietários aprovam ou recusam. Aprovação sem contrato automático. Nenhuma integração M-Pesa enquanto condições e acesso não estiverem claros. Nome confirmado: socasas. Logótipo obtido da página oficial indicada pelo proprietário: https://www.facebook.com/SOCASAS.
+Compra/venda e arrendamento em Moçambique, começando por Maputo, com modalidade e preço escolhidos pelo proprietário. O ramo de desenvolvimento permite criar, pesquisar e editar preços de anúncios para venda ou arrendamento mensal, com pedidos de contacto para compra. Proprietários/gestores publicam imóveis; interessados candidatam-se; proprietários aprovam ou recusam. Aprovação sem contrato automático. Nenhuma integração M-Pesa enquanto condições e acesso não estiverem claros. Nome confirmado: socasas. Logótipo obtido da página oficial indicada pelo proprietário: https://www.facebook.com/SOCASAS.
 
 ## Etapas para concluir
 

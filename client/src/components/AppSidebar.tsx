@@ -32,7 +32,7 @@ const AppSidebar = ({ userType }: AppSidebarProps) => {
           { icon: Building, label: "Imóveis", href: "/managers/properties" },
           {
             icon: FileText,
-            label: "Candidaturas",
+            label: "Candidaturas e contactos",
             href: "/managers/applications",
           },
           { icon: Settings, label: "Definições", href: "/managers/settings" },
@@ -41,7 +41,7 @@ const AppSidebar = ({ userType }: AppSidebarProps) => {
           { icon: Heart, label: "Favoritos", href: "/tenants/favorites" },
           {
             icon: FileText,
-            label: "Candidaturas",
+            label: "Candidaturas e contactos",
             href: "/tenants/applications",
           },
           { icon: Home, label: "Residências", href: "/tenants/residences" },

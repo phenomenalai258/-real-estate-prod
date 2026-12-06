@@ -37,12 +37,13 @@ const SingleListing = () => {
         </div>
 
         <div className="order-1 md:order-2">
-          <ContactWidget onOpenModal={() => setIsModalOpen(true)} />
+          <ContactWidget isSale={property.salePrice != null} onOpenModal={() => setIsModalOpen(true)} />
         </div>
       </div>
 
       {authUser && (
         <ApplicationModal
+          isSale={property.salePrice != null}
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
           propertyId={propertyId}

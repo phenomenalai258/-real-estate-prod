@@ -37,7 +37,7 @@ const Applications = () => {
   };
 
   if (isLoading) return <Loading />;
-  if (isError || !applications) return <div>Error fetching applications</div>;
+  if (isError || !applications) return <div>Não foi possível carregar os pedidos.</div>;
 
   const filteredApplications = applications?.filter((application) => {
     if (activeTab === "all") return true;
@@ -47,8 +47,8 @@ const Applications = () => {
   return (
     <div className="dashboard-container">
       <Header
-        title="Candidaturas"
-        subtitle="Consulte e responda às candidaturas aos seus imóveis"
+        title="Candidaturas e contactos"
+        subtitle="Consulte as candidaturas de arrendamento e os contactos de compra."
       />
       <Tabs
         value={activeTab}
@@ -88,7 +88,7 @@ const Applications = () => {
                       <div className="flex flex-wrap items-center">
                         <File className="w-5 h-5 mr-2 flex-shrink-0" />
                         <span className="mr-2">
-                          Candidatura enviada em{" "}
+                          {application.property.salePrice != null ? "Contacto de compra recebido em " : "Candidatura enviada em "}
                           {new Date(
                             application.applicationDate
                           ).toLocaleDateString("pt-MZ")}
@@ -105,11 +105,11 @@ const Applications = () => {
                           }`}
                         >
                           {application.status === "Approved" &&
-                            "Candidatura aprovada. Contacte a outra parte para combinar as condições."}
+                            "Pedido aceite. Contacte a outra parte para combinar as condições."}
                           {application.status === "Denied" &&
-                            "Candidatura recusada."}
+                            "Pedido recusado."}
                           {application.status === "Pending" &&
-                            "Candidatura em análise."}
+                            "Pedido em análise."}
                         </span>
                       </div>
                     </div>

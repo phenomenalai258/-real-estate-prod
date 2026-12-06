@@ -149,6 +149,7 @@ export const CustomFormField: React.FC<FormFieldProps> = ({
             step="any"
             placeholder={placeholder}
             {...field}
+            value={field.value ?? ""}
             className={`border-gray-200 p-4 ${inputClassName}`}
             disabled={disabled}
           />

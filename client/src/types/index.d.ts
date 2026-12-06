@@ -64,12 +64,14 @@ declare global {
   }
 
   interface ApplicationModalProps {
+    isSale: boolean;
     isOpen: boolean;
     onClose: () => void;
     propertyId: number;
   }
 
   interface ContactWidgetProps {
+    isSale: boolean;
     onOpenModal: () => void;
   }
 

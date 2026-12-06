@@ -7,7 +7,7 @@ import React, { useEffect, Suspense } from "react";
 import FiltersBar from "./FiltersBar";
 import FiltersFull from "./FiltersFull";
 import { cleanParams } from "@/lib/utils";
-import { setFilters } from "@/state";
+import { initialState, setFilters } from "@/state";
 import Map from "./Map";
 import Listings from "./Listings";
 
@@ -21,6 +21,8 @@ const SearchPage = () => {
   useEffect(() => {
     const initialFilters = Array.from(searchParams.entries()).reduce(
       (acc: any, [key, value]) => {
+        if (!Object.hasOwn(initialState.filters, key)) return acc;
+        if (key === "offer" && value !== "sale" && value !== "rent") return acc;
         if (key === "amenities") { acc[key] = value.split(","); } else if (key === "priceRange" || key === "squareFeet") {
           acc[key] = value.split(",").map((v) => (v === "" ? null : Number(v)));
         } else if (key === "coordinates") {
@@ -35,7 +37,7 @@ const SearchPage = () => {
     );
 
     const cleanedFilters = cleanParams(initialFilters);
-    dispatch(setFilters(cleanedFilters));
+    dispatch(setFilters({ ...initialState.filters, ...cleanedFilters }));
   }, [searchParams, dispatch]);
 
   return (

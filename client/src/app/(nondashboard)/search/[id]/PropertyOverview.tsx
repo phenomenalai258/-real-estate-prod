@@ -1,5 +1,5 @@
 import { formatArea } from "@/lib/locale";
-import { formatMoney } from "@/lib/locale";
+import { formatListingPrice } from "@/lib/locale";
 import { useGetPropertyQuery } from "@/state/api";
 import { MapPin, Star } from "lucide-react";
 import React from "react";
@@ -48,9 +48,9 @@ const PropertyOverview = ({ propertyId }: PropertyOverviewProps) => {
       <div className="border border-primary-200 rounded-xl p-6 mb-6">
         <div className="flex justify-between items-center gap-4 px-5">
           <div>
-            <div className="text-sm text-gray-500">Renda mensal</div>
+            <div className="text-sm text-gray-500">{property.salePrice != null ? "Preço total de venda" : "Renda mensal"}</div>
             <div className="font-semibold">
-              {formatMoney(property.pricePerMonth)}
+              {formatListingPrice(property)}
             </div>
           </div>
           <div className="border-l border-gray-300 h-10"></div>

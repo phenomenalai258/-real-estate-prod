@@ -11,7 +11,7 @@ function request(body,user='owner'){return {params:{id:'4'},user:{id:user},body}
 
 test('edits trim text and require ownership in the same database write',async()=>{
  stub(prisma.property,'updateMany',async q=>{
-  assert.deepEqual(q.where,{id:4,managerCognitoId:'owner'});
+  assert.deepEqual(q.where,{id:4,managerCognitoId:'owner',salePrice:null});
   assert.deepEqual(q.data,{name:'Casa em Maputo',pricePerMonth:18000,securityDeposit:0});
   return {count:1};
  });
