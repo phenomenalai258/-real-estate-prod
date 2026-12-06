@@ -197,8 +197,8 @@ export const api = createApi({
       ],
       async onQueryStarted(_, { queryFulfilled }) {
         await withToast(queryFulfilled, {
-          success: "Added to favorites!!",
-          error: "Failed to add to favorites",
+          success: "Imóvel guardado nos favoritos.",
+          error: "Não foi possível guardar este imóvel.",
         });
       },
     }),
@@ -217,8 +217,8 @@ export const api = createApi({
       ],
       async onQueryStarted(_, { queryFulfilled }) {
         await withToast(queryFulfilled, {
-          success: "Removed from favorites!",
-          error: "Failed to remove from favorites.",
+          success: "Imóvel removido dos favoritos.",
+          error: "Não foi possível remover este imóvel dos favoritos.",
         });
       },
     }),

@@ -59,6 +59,9 @@ const CardCompact = ({
             {showFavoriteButton && (
               <button
                 className="bg-white rounded-full p-1"
+                type="button"
+                aria-label={`Favorito: ${property.name}`}
+                aria-pressed={isFavorite}
                 onClick={onFavoriteToggle}
               >
                 <Heart

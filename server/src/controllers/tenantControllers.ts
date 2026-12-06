@@ -1,19 +1,19 @@
 import { respondError } from "../lib/http";
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
-import { textField } from "../lib/http";
+import { HttpError, positiveId, textField } from "../lib/http";
 import { wktToGeoJSON } from "@terraformer/wkt";
 
 
+
+const publishedFavorites = { favorites: { where: { isPublished: true } } };
 
 export const getTenant = async (req: Request, res: Response): Promise<void> => {
   try {
     const { cognitoId } = req.params;
     const tenant = await prisma.tenant.findUnique({
       where: { cognitoId },
-      include: {
-        favorites: true,
-      },
+      include: publishedFavorites,
     });
 
     if (tenant) {
@@ -125,7 +125,7 @@ export const addFavoriteProperty = async (
     const { cognitoId, propertyId } = req.params;
     const tenant = await prisma.tenant.findUnique({
       where: { cognitoId },
-      include: { favorites: true },
+      include: publishedFavorites,
     });
 
     if (!tenant) {
@@ -133,7 +133,7 @@ export const addFavoriteProperty = async (
       return;
     }
 
-    const propertyIdNumber = Number(propertyId);
+    const propertyIdNumber = positiveId(propertyId);
     const existingFavorites = tenant.favorites || [];
 
     if (!existingFavorites.some((fav) => fav.id === propertyIdNumber)) {
@@ -141,16 +141,20 @@ export const addFavoriteProperty = async (
         where: { cognitoId },
         data: {
           favorites: {
-            connect: { id: propertyIdNumber },
+            connect: { id: propertyIdNumber, isPublished: true },
           },
         },
-        include: { favorites: true },
+        include: publishedFavorites,
       });
       res.json(updatedTenant);
     } else {
-      res.status(409).json({ message: "Property already added as favorite" });
+      res.status(409).json({ message: "Este imóvel já está nos favoritos." });
     }
   } catch (error: unknown) {
+    if (error && typeof error === "object" && "code" in error && ["P2018", "P2025"].includes(String(error.code))) {
+      respondError(res, new HttpError(404, "Imóvel ou perfil indisponível."));
+      return;
+    }
     respondError(res, error);
   }
 };
@@ -161,16 +165,16 @@ export const removeFavoriteProperty = async (
 ): Promise<void> => {
   try {
     const { cognitoId, propertyId } = req.params;
-    const propertyIdNumber = Number(propertyId);
+    const propertyIdNumber = positiveId(propertyId);
 
     const updatedTenant = await prisma.tenant.update({
       where: { cognitoId },
       data: {
         favorites: {
-          disconnect: { id: propertyIdNumber },
+          disconnect: { id: propertyIdNumber, isPublished: true },
         },
       },
-      include: { favorites: true },
+      include: publishedFavorites,
     });
 
     res.json(updatedTenant);

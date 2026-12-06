@@ -9,6 +9,7 @@ test("PostGIS: concurrent applications and approvals never create automatic leas
   const { prisma } = require("../src/lib/prisma");
   const { createApplication, updateApplicationStatus, listApplications } = require("../src/controllers/applicationControllers");
   const { updateProperty, getProperty, getManagedProperty, getProperties } = require("../src/controllers/propertyControllers");
+  const { getTenant, addFavoriteProperty, removeFavoriteProperty } = require("../src/controllers/tenantControllers");
   const prefix = "integration-" + randomUUID();
   let locationId, propertyId;
   try {
@@ -37,15 +38,33 @@ test("PostGIS: concurrent applications and approvals never create automatic leas
     assert.equal(forbidden.statusCode,404);
     const edited=res();await updateProperty(editRequest,edited);assert.equal(edited.statusCode,200);
     assert.equal((await prisma.property.findUnique({where:{id:propertyId}})).pricePerMonth,20000);
+    const favorite = { params: { cognitoId: prefix+"-tenant", propertyId: String(propertyId) } };
+    const saved = res();
+    await addFavoriteProperty(favorite, saved);
+    assert.equal(saved.statusCode, 200);
+    assert.deepEqual(saved.body.favorites.map(p => p.id), [propertyId]);
     const withdrawn=res();await updateProperty({...editRequest,body:{isPublished:false}},withdrawn);assert.equal(withdrawn.statusCode,200);
     const publicDetail=res();await getProperty({params:editRequest.params},publicDetail);assert.equal(publicDetail.statusCode,404);
     const privateDetail=res();await getManagedProperty(editRequest,privateDetail);assert.equal(privateDetail.statusCode,200);assert.equal(privateDetail.body.isPublished,false);
     const search=res();await getProperties({query:{favoriteIds:String(propertyId)}},search);assert.deepEqual(search.body,[]);
+    const profile = res();
+    await getTenant(favorite, profile);
+    assert.deepEqual(profile.body.favorites, []);
+    const unavailable = res();
+    await addFavoriteProperty(favorite, unavailable);
+    assert.equal(unavailable.statusCode, 404);
     const blocked=res();await createApplication(request,blocked);assert.equal(blocked.statusCode,404);
     assert.equal(await prisma.application.count({where:{propertyId}}),1);
     assert.equal((await prisma.application.findUnique({where:{id:application.id}})).status,"Approved");
     const republished=res();await updateProperty({...editRequest,body:{isPublished:true}},republished);assert.equal(republished.statusCode,200);
     const visible=res();await getProperties({query:{favoriteIds:String(propertyId)}},visible);assert.equal(visible.body.length,1);
+    const restored = res();
+    await getTenant(favorite, restored);
+    assert.deepEqual(restored.body.favorites.map(p => p.id), [propertyId]);
+    const removed = res();
+    await removeFavoriteProperty(favorite, removed);
+    assert.equal(removed.statusCode, 200);
+    assert.deepEqual(removed.body.favorites, []);
   } finally {
     if(propertyId) {
       await prisma.application.deleteMany({where:{propertyId}});
