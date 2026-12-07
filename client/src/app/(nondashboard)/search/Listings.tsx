@@ -61,6 +61,7 @@ const Listings = () => {
           imóveis em {filters.location}
         </span>
       </h3>
+      {properties.length === 0 && <p className="px-4 py-6">Nenhum imóvel corresponde a esta pesquisa.</p>}
       <div className="flex">
         <div className="p-4 w-full">
           {properties?.map((property) =>

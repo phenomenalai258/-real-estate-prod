@@ -21,5 +21,11 @@ for (const mode of ["rent", "sale"] as const) {
     await expect(page.getByRole("combobox", {name:"Modalidade"})).toHaveValue(mode);
     await expect(page.getByRole("link", {name: mode === "sale" ? "Casa à venda" : "Casa para arrendar"}).first()).toBeVisible();
     await expect(page.getByText(mode === "sale" ? /MT · Venda/ : /MT \/ mês/).first()).toBeVisible();
+    await page.getByPlaceholder("Cidade ou bairro").fill("Polana");
+    await page.getByRole("button", {name:"Pesquisar localização"}).click();
+    await expect(page).toHaveURL(/location=Polana/);
+    await page.reload();
+    await expect(page.getByRole("combobox", {name:"Modalidade"})).toHaveValue(mode);
+    await expect(page.getByText("Nenhum imóvel corresponde a esta pesquisa.")).toBeVisible();
   });
 }

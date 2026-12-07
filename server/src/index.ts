@@ -7,6 +7,7 @@ import helmet from "helmet";
 import morgan from "morgan";
 import { authMiddleware } from "./middleware/authMiddleware";
 /* ROUTE IMPORT */
+import { readiness } from "./controllers/readiness";
 import tenantRoutes from "./routes/tenantRoutes";
 import managerRoutes from "./routes/managerRoutes";
 import propertyRoutes from "./routes/propertyRoutes";
@@ -30,6 +31,8 @@ app.use(cors({ origin: process.env.CLIENT_ORIGIN || ["http://localhost:3000", "h
 app.get("/", (req, res) => {
   res.json({ service: "socasas", status: "ok" });
 });
+
+app.get("/ready", readiness);
 
 app.use("/admin", adminRoutes);
 app.use("/applications", applicationRoutes);

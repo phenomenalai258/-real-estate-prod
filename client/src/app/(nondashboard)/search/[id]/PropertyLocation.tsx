@@ -56,7 +56,7 @@ const PropertyLocation = ({ propertyId }: PropertyDetailsProps) => {
           <MapPin className="w-4 h-4 mr-1 text-gray-700" />
           Endereço:
           <span className="ml-2 font-semibold text-gray-700">
-            {property.location?.address || "Address not available"}
+            {property.location?.address || "Endereço indisponível"}
           </span>
         </div>
         <a

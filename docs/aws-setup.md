@@ -48,7 +48,7 @@ Na EC2, instalar Node.js 22 em `/usr/bin/node`, Nginx e o agente SSM adequado à
 
 Na pasta `server`, instalar dependências com `npm ci`, gerar o cliente Prisma e compilar com `npm run build`. Usando a identidade de migrações e a base **de ensaio**, executar `npx prisma migrate deploy`. Nunca executar o seed destrutivo original. Configurar o serviço e o proxy a partir de `infra/aws/socasas-api.service` e `infra/aws/nginx-api.conf`; verificar com `systemd-analyze verify` e `nginx -t` na máquina alvo antes de activar. Estes dois ficheiros ainda não foram ensaiados numa EC2.
 
-O health check do ALB pode usar `/` (resposta da API), mas isso mede apenas se o processo responde; não prova ligação à base. Fazer também um pedido real de pesquisa e o ensaio autenticado.
+Configurar a verificação de saúde do balanceador em `/ready`. A API devolve 200 quando consegue consultar o esquema dos anúncios e o PostGIS, e 503 quando a dependência está indisponível. Fazer também um pedido real de pesquisa e o ensaio autenticado.
 
 ## 4. Site no Amplify Hosting
 

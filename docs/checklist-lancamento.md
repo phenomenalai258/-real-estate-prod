@@ -10,16 +10,18 @@
 | [x] Interface móvel | Percurso inicial até ao resultado, preço em MT e modalidade correcta nas duas pesquisas. Anúncios sem classificação também abrem. | Dois testes Chromium a 390 × 844. A pesquisa usa respostas de ensaio. A integração verifica a base real separadamente. |
 | [x] Protecção contra envios repetidos | Cada conta autenticada pode fazer até 10 tentativas de publicar anúncios e 30 de enviar candidaturas ou contactos por 15 minutos. | Teste do limite, tempo de espera e separação entre contas. Contadores por processo, adequados ao piloto numa única instância. |
 | [x] Restauro local | Uma cópia lógica foi restaurada noutra base vazia, incluindo um registo de controlo, o PostGIS e as quatro migrações. | PostgreSQL 16, PostGIS 3.7. O ensaio do snapshot RDS continua pendente. |
-| [ ] Marco de integração | Registar a execução completa na revisão GitHub. | Localmente passaram 30 testes do servidor, 6 do cliente, integração PostGIS e 2 testes de navegador. |
-| [ ] Ensaio privado AWS | Verificar contas, fotografias e recuperação usando os serviços reais. | A sessão AWS do perfil `socasas` expirou em 7 de Dezembro. A configuração aponta para `eu-north-1`. |
+| [x] Marco de integração | A bateria do marco de moderação passou no GitHub, incluindo as auditorias de dependências e a validação da configuração AWS. A pesquisa por bairro e a verificação de saúde têm cobertura adicional na revisão final. | [Execução do marco](https://github.com/phenomenalai258/-real-estate-prod/actions/runs/47761930114) · [Verificações da versão mais recente](https://github.com/phenomenalai258/-real-estate-prod/pull/4/checks). A bateria inclui 31 testes de servidor, 6 de cliente, integração PostGIS e 2 percursos de navegador. |
+| [ ] Ensaio privado AWS | Verificar contas, fotografias e recuperação usando os serviços reais. | Em 7 de Dezembro, a AWS informou que a sessão do perfil `socasas` tinha expirado. A configuração aponta para `eu-north-1`. |
 | [ ] Lançamento público | Domínio, suporte, custos e autorização final. | Executar novamente a bateria completa sobre a versão exacta a publicar. |
+
+**Próximo passo:** renovar a sessão de acesso e confirmar o orçamento do ensaio privado com o proprietário do projecto.
 
 ## Ensaio privado e publicação
 
 1. Renovar o acesso ao projecto AWS. Consultar o plano e os serviços existentes. Apresentar a estimativa completa e obter aprovação antes de criar recursos com custo.
 2. Montar um ambiente de ensaio com acesso restrito. Usar uma base separada, aplicar as migrações e criar o grupo de moderação através do modelo de infraestrutura. Atribuir o grupo apenas ao operador escolhido.
 3. Com dois proprietários e dois interessados de teste, verificar confirmação de email, recuperação e início de sessão. Publicar uma venda e um arrendamento com fotos reais, pesquisar por bairro, enviar pedidos, aprovar e recusar. Confirmar no telemóvel a entrega de fotografias após terminar a sessão.
-4. Verificar administração com e sem o grupo, retirada e suspensão, logs sem dados de contacto e alertas. Ensaiar uma cópia RDS restaurada numa base separada. Comparar anúncios, candidaturas e histórico de moderação da cópia.
+4. Configurar a verificação do balanceador em `/ready` e testar a resposta quando a base fica indisponível. Verificar administração com e sem o grupo, retirada e suspensão, logs sem dados de contacto e alertas. Ensaiar uma cópia RDS restaurada numa base separada. Comparar anúncios, candidaturas e histórico de moderação da cópia.
 5. Rever domínio, HTTPS, privacidade, termos e contacto de suporte na versão de ensaio. M-Pesa e arrendamento por noite ficam para uma fase posterior.
 6. Antes da abertura, rever alertas, confirmar cópia recuperável e identificar a versão anterior da aplicação. Repetir a integração e os testes de navegador, mostrar o resultado ao proprietário do projecto e aguardar aprovação. Em caso de falha, interromper novas escritas, preservar os dados e avaliar a reposição em ambiente separado.
 

@@ -168,3 +168,15 @@ test('write limits apply to the verified user independently of other users', asy
    assert.equal((await post('b')).status,204);
  } finally { await new Promise(resolve=>server.close(resolve)); }
 });
+
+test('readiness returns 503 without exposing database errors', async () => {
+ const {readiness} = require('../src/controllers/readiness');
+ for(const available of [true,false]) {
+   stub(prisma,'$queryRaw',async()=>{if(!available)throw Error('private database error');return [];});
+   const result=response();
+   result.set=(key,value)=>assert.deepEqual([key,value],['Cache-Control','no-store']);
+   await readiness({},result);
+   assert.equal(result.statusCode,available?200:503);
+   assert.deepEqual(result.body,{status:available?'ready':'unavailable'});
+ }
+});

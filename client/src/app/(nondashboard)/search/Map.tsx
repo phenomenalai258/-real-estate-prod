@@ -13,7 +13,7 @@ export default function Map() {
   const { data: properties, isLoading, isError } = useGetPropertiesQuery(filters);
   useEffect(() => {
     if (!token || !container.current || !properties) return;
-    const map = new mapboxgl.Map({ container: container.current, accessToken: token, style: "mapbox://styles/mapbox/streets-v12", center: filters.coordinates, zoom: 11 });
+    const map = new mapboxgl.Map({ container: container.current, accessToken: token, style: "mapbox://styles/mapbox/streets-v12", center: filters.coordinates ?? [32.5732, -25.9692], zoom: 11 });
     properties.forEach(property => {
       const node = document.createElement("div");
       const link = document.createElement("a");

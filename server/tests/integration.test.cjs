@@ -45,6 +45,10 @@ test("PostGIS: concurrent applications and approvals never create automatic leas
     const wrongPrice = res();
     await updateProperty({...saleOwner,body:{pricePerMonth:500}},wrongPrice);
     assert.equal(wrongPrice.statusCode,404);
+    const ready = res();
+    ready.set = () => {};
+    await require("../src/controllers/readiness").readiness({}, ready);
+    assert.deepEqual(ready.body, {status:"ready"});
     const request={user:{id:prefix+"-tenant",role:"tenant"},body:{propertyId,name:"Teste",email:"tenant@example.com",phoneNumber:"841234567",status:"Approved"}};
     const inquiry = res();
     await createApplication({...request,body:{...request.body,propertyId:saleId}},inquiry);
