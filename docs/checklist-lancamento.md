@@ -11,10 +11,11 @@
 | [x] Protecção contra envios repetidos | Cada conta autenticada pode fazer até 10 tentativas de publicar anúncios e 30 de enviar candidaturas ou contactos por 15 minutos. | Teste do limite, tempo de espera e separação entre contas. Contadores por processo, adequados ao piloto numa única instância. |
 | [x] Restauro local | Uma cópia lógica foi restaurada noutra base vazia, incluindo um registo de controlo, o PostGIS e as quatro migrações. | PostgreSQL 16, PostGIS 3.7. O ensaio do snapshot RDS continua pendente. |
 | [x] Marco de integração | A bateria do marco de moderação passou no GitHub, incluindo as auditorias de dependências e a validação da configuração AWS. A pesquisa por bairro e a verificação de saúde têm cobertura adicional na revisão final. | [Execução do marco](https://github.com/phenomenalai258/-real-estate-prod/actions/runs/47761930114) · [Verificações da versão mais recente](https://github.com/phenomenalai258/-real-estate-prod/pull/4/checks). A bateria inclui 31 testes de servidor, 6 de cliente, integração PostGIS e 2 percursos de navegador. |
-| [ ] Ensaio privado AWS | Verificar contas, fotografias e recuperação usando os serviços reais. | Em 7 de Dezembro, a AWS informou que a sessão do perfil `socasas` tinha expirado. A configuração aponta para `eu-north-1`. |
+| [x] Fundação AWS de ensaio | Cognito, grupo de moderação, bucket S3 privado, distribuição de imagens desactivada e perfil da API criados em eu-north-1. | Stack socasas-staging-foundation em CREATE_COMPLETE. Login SRP e assinatura do token confirmados com proprietário sintético, removido no fim. Confirmados os quatro bloqueios de acesso público no S3. |
+| [ ] Ensaio privado AWS | Verificar contas, fotografias e recuperação usando os serviços reais. | Acesso renovado em 7 de Dezembro. Plano gratuito activo com 100 USD disponíveis e fim previsto em 6 de Junho de 2027. A configuração aponta para `eu-north-1`. |
 | [ ] Lançamento público | Domínio, suporte, custos e autorização final. | Executar novamente a bateria completa sobre a versão exacta a publicar. |
 
-**Próximo passo:** renovar a sessão de acesso e confirmar o orçamento do ensaio privado com o proprietário do projecto.
+**Próximo passo:** ligar o Amplify de Estocolmo ao repositório pelo GitHub para preparar o site privado. O ensaio foi autorizado. A API, a base de dados e o site ainda aguardam instalação. Verificações finais de código passaram no [GitHub](https://github.com/phenomenalai258/-real-estate-prod/actions/runs/47762467773).
 
 ## Ensaio privado e publicação
 
@@ -40,3 +41,5 @@ Cenário de referência em Estocolmo, 730 horas num mês, sem créditos, descont
 Acrescem o site no Amplify, imagens e transferência S3/CloudFront, autenticação e email conforme utilização, logs, backups adicionais, DNS, domínio e eventuais impostos. Uma rede com NAT ou endpoints privados exige outro cálculo. Para o ensaio proponho uma janela curta, seguida de revisão dos recursos e dos custos residuais de armazenamento. Confirmar o orçamento total e o plano activo antes de contratar alojamento.
 
 Fontes públicas da região consultadas no cálculo de 7 de Dezembro. [EC2](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/eu-north-1/index.csv) · [RDS](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/eu-north-1/index.csv) · [Balanceamento](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/current/eu-north-1/index.csv) · [IPv4](https://aws.amazon.com/vpc/pricing/).
+
+Consulta de 7 de Dezembro de 2026 em eu-north-1: nenhuma instância EC2, base RDS, aplicação Amplify ou balanceador ELBv2. Sete dias de infraestrutura no cenário acima representam cerca de 13,92 USD antes dos serviços adicionais. A duração efectiva depende do consumo e dos serviços elegíveis.
