@@ -6,7 +6,7 @@ import { wktToGeoJSON } from "@terraformer/wkt";
 
 
 
-const publishedFavorites = { favorites: { where: { isPublished: true } } };
+const publishedFavorites = { favorites: { where: { isPublished: true, isSuspended: false } } };
 
 export const getTenant = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -141,7 +141,7 @@ export const addFavoriteProperty = async (
         where: { cognitoId },
         data: {
           favorites: {
-            connect: { id: propertyIdNumber, isPublished: true },
+            connect: { id: propertyIdNumber, isPublished: true, isSuspended: false },
           },
         },
         include: publishedFavorites,
@@ -171,7 +171,7 @@ export const removeFavoriteProperty = async (
       where: { cognitoId },
       data: {
         favorites: {
-          disconnect: { id: propertyIdNumber, isPublished: true },
+          disconnect: { id: propertyIdNumber, isPublished: true, isSuspended: false },
         },
       },
       include: publishedFavorites,

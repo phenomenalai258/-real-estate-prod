@@ -11,6 +11,7 @@ import tenantRoutes from "./routes/tenantRoutes";
 import managerRoutes from "./routes/managerRoutes";
 import propertyRoutes from "./routes/propertyRoutes";
 import leaseRoutes from "./routes/leaseRoutes";
+import adminRoutes from "./routes/adminRoutes";
 import applicationRoutes from "./routes/applicationRoutes";
 
 /* CONFIGURATIONS */
@@ -19,7 +20,8 @@ const app = express();
 app.use(express.json());
 app.use(helmet());
 app.use(helmet.crossOriginResourcePolicy({ policy: "cross-origin" }));
-app.use(morgan("common"));
+// Avoid logging search terms, profile IDs, tokens or contact details.
+app.use(morgan(":method :status :response-time ms"));
 
 app.use(express.urlencoded({ extended: false }));
 app.use(cors({ origin: process.env.CLIENT_ORIGIN || ["http://localhost:3000", "http://127.0.0.1:3000"] }));
@@ -29,6 +31,7 @@ app.get("/", (req, res) => {
   res.json({ service: "socasas", status: "ok" });
 });
 
+app.use("/admin", adminRoutes);
 app.use("/applications", applicationRoutes);
 app.use("/properties", propertyRoutes);
 app.use("/leases", leaseRoutes);

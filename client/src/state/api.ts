@@ -13,6 +13,18 @@ import { FiltersState } from ".";
 
 export type PropertyChanges = Partial<Pick<Property, "name" | "description" | "salePrice" | "pricePerMonth" | "securityDeposit" | "applicationFee" | "isPetsAllowed" | "isParkingIncluded" | "isPublished">>;
 
+interface AdminOverview {
+  owners: number;
+  interested: number;
+  applications: number;
+  next: number | null;
+  properties: Array<{
+    id: number; name: string; salePrice: number | null; pricePerMonth: number | null;
+    isPublished: boolean; isSuspended: boolean; manager: { name: string };
+    _count: { applications: number }; moderationEvents: Array<{ reason: string; createdAt: string }>;
+  }>;
+}
+
 export const api = createApi({
   baseQuery: fetchBaseQuery({
     baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:3002",
@@ -27,6 +39,7 @@ export const api = createApi({
   }),
   reducerPath: "api",
   tagTypes: [
+    "Administration",
     "Managers",
     "Tenants",
     "Properties",
@@ -67,6 +80,7 @@ export const api = createApi({
           if (userDetailsResponse.error) return { error: userDetailsResponse.error };
           return {
             data: {
+              isAdmin: Array.isArray(idToken?.payload["cognito:groups"]) && idToken.payload["cognito:groups"].includes("socasas-admin"),
               cognitoInfo: { ...user },
               userInfo: userDetailsResponse.data as Tenant | Manager,
               userRole,
@@ -76,6 +90,16 @@ export const api = createApi({
           return { error: error.message || "Could not fetch user data" };
         }
       },
+    }),
+
+    getAdminOverview: build.query<AdminOverview, number | null>({
+      query: before => ({ url: "/admin", params: before ? { before } : {} }),
+      providesTags: ["Administration"],
+      keepUnusedDataFor: 0,
+    }),
+    moderateProperty: build.mutation<void, { id: number; suspended: boolean; reason: string }>({
+      query: ({ id, ...body }) => ({ url: "/admin/properties/" + id, method: "PATCH", body }),
+      invalidatesTags: ["Administration", "Properties", "PropertyDetails", "Tenants"],
     }),
 
     // property related endpoints
@@ -369,6 +393,8 @@ export const api = createApi({
 
 export const {
   useGetAuthUserQuery,
+  useGetAdminOverviewQuery,
+  useModeratePropertyMutation,
   useUpdateTenantSettingsMutation,
   useUpdateManagerSettingsMutation,
   useGetPropertiesQuery,

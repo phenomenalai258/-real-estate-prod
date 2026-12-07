@@ -1,0 +1,40 @@
+# Checklist de lançamento da Só Casas
+
+Última actualização em 7 de Dezembro de 2026. Primeira versão para compra, venda e arrendamento mensal em Maputo. O original está em `master`. O ramo deste ensaio é `codex/preparacao-lancamento`.
+
+| Etapa | Resultado | Evidência |
+| --- | --- | --- |
+| [x] Venda | O proprietário define o preço total em MT. O interessado pesquisa e envia um contacto. | [Verificação da venda](https://github.com/phenomenalai258/-real-estate-prod/actions/runs/47684611970). A migração foi ensaiada com renda e caução existentes. |
+| [x] Arrendamento | Duas submissões simultâneas criam uma candidatura. A decisão pode ser repetida. Um segundo interessado vê apenas o seu pedido recusado. Contrato e pagamento continuam separados. | Integração com PostgreSQL 16 e PostGIS, incluindo pesquisa, carteira do proprietário e favoritos. |
+| [x] Administração | Em `/admin`, o operador vê contagens de proprietários, interessados e contactos, e percorre os anúncios. Suspender e levantar a suspensão exige motivo. A base guarda o operador, a data e a decisão. | Testes de grupo assinado, isolamento, decisões repetidas, candidatura bloqueada e retirada pelo proprietário. O grupo reservado é `socasas-admin`. |
+| [x] Interface móvel | Percurso inicial até ao resultado, preço em MT e modalidade correcta nas duas pesquisas. Anúncios sem classificação também abrem. | Dois testes Chromium a 390 × 844. A pesquisa usa respostas de ensaio. A integração verifica a base real separadamente. |
+| [x] Protecção contra envios repetidos | Cada conta autenticada pode fazer até 10 tentativas de publicar anúncios e 30 de enviar candidaturas ou contactos por 15 minutos. | Teste do limite, tempo de espera e separação entre contas. Contadores por processo, adequados ao piloto numa única instância. |
+| [x] Restauro local | Uma cópia lógica foi restaurada noutra base vazia, incluindo um registo de controlo, o PostGIS e as quatro migrações. | PostgreSQL 16, PostGIS 3.7. O ensaio do snapshot RDS continua pendente. |
+| [ ] Marco de integração | Registar a execução completa na revisão GitHub. | Localmente passaram 30 testes do servidor, 6 do cliente, integração PostGIS e 2 testes de navegador. |
+| [ ] Ensaio privado AWS | Verificar contas, fotografias e recuperação usando os serviços reais. | A sessão AWS do perfil `socasas` expirou em 7 de Dezembro. A configuração aponta para `eu-north-1`. |
+| [ ] Lançamento público | Domínio, suporte, custos e autorização final. | Executar novamente a bateria completa sobre a versão exacta a publicar. |
+
+## Ensaio privado e publicação
+
+1. Renovar o acesso ao projecto AWS. Consultar o plano e os serviços existentes. Apresentar a estimativa completa e obter aprovação antes de criar recursos com custo.
+2. Montar um ambiente de ensaio com acesso restrito. Usar uma base separada, aplicar as migrações e criar o grupo de moderação através do modelo de infraestrutura. Atribuir o grupo apenas ao operador escolhido.
+3. Com dois proprietários e dois interessados de teste, verificar confirmação de email, recuperação e início de sessão. Publicar uma venda e um arrendamento com fotos reais, pesquisar por bairro, enviar pedidos, aprovar e recusar. Confirmar no telemóvel a entrega de fotografias após terminar a sessão.
+4. Verificar administração com e sem o grupo, retirada e suspensão, logs sem dados de contacto e alertas. Ensaiar uma cópia RDS restaurada numa base separada. Comparar anúncios, candidaturas e histórico de moderação da cópia.
+5. Rever domínio, HTTPS, privacidade, termos e contacto de suporte na versão de ensaio. M-Pesa e arrendamento por noite ficam para uma fase posterior.
+6. Antes da abertura, rever alertas, confirmar cópia recuperável e identificar a versão anterior da aplicação. Repetir a integração e os testes de navegador, mostrar o resultado ao proprietário do projecto e aguardar aprovação. Em caso de falha, interromper novas escritas, preservar os dados e avaliar a reposição em ambiente separado.
+
+## Estimativa de alojamento
+
+Cenário de referência em Estocolmo, 730 horas num mês, sem créditos, descontos ou impostos. Uma API Linux t3.small com 20 GB, RDS PostgreSQL db.t4g.micro numa zona com 20 GB, balanceador público com utilização média de 0,1 LCU e três endereços IPv4 públicos (dois do balanceador e um na instância com entrada limitada ao balanceador). O preço da casa é definido em cada anúncio e é independente deste cálculo.
+
+| Componente | USD/mês |
+| --- | ---: |
+| EC2 e disco gp3 | 17,44 |
+| RDS e armazenamento gp3 | 14,08 |
+| Balanceador e utilização | 18,03 |
+| Três endereços IPv4 | 10,95 |
+| **Subtotal de infraestrutura** | **60,50** |
+
+Acrescem o site no Amplify, imagens e transferência S3/CloudFront, autenticação e email conforme utilização, logs, backups adicionais, DNS, domínio e eventuais impostos. Uma rede com NAT ou endpoints privados exige outro cálculo. Para o ensaio proponho uma janela curta, seguida de revisão dos recursos e dos custos residuais de armazenamento. Confirmar o orçamento total e o plano activo antes de contratar alojamento.
+
+Fontes públicas da região consultadas no cálculo de 7 de Dezembro. [EC2](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/eu-north-1/index.csv) · [RDS](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/eu-north-1/index.csv) · [Balanceamento](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/current/eu-north-1/index.csv) · [IPv4](https://aws.amazon.com/vpc/pricing/).

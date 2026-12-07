@@ -112,6 +112,15 @@ test('middleware grants only the verified role and rejects invalid signatures',a
   const res=response();let next=false;await authMiddleware(roles)({headers:{authorization:'Bearer '+token(claims)}},res,()=>next=true);
   assert.equal(res.statusCode,status);assert.equal(next,false);
  }
+ const { requireAdmin } = require('../src/middleware/authMiddleware');
+ for (const [claims,allowed] of [[{},false],[{'custom:admin':true},false],[{'cognito:groups':['other']},false],[{'cognito:groups':['socasas-admin']},true]]) {
+   const request = { headers: { authorization: 'Bearer '+token(claims) } };
+   const result = response();
+   let entered = false;
+   await authMiddleware(['tenant','manager'])(request,result,() => requireAdmin(request,result,() => { entered = true; }));
+   assert.equal(entered,allowed);
+   assert.equal(result.statusCode,allowed ? 200 : 403);
+ }
  const forged=generateKeyPairSync('rsa',{modulusLength:2048});
  const bad=response();await authMiddleware(['tenant'])({headers:{authorization:'Bearer '+token({},forged.privateKey)}},bad,()=>assert.fail('forgery accepted'));
  assert.equal(bad.statusCode,401);
@@ -139,4 +148,23 @@ test('database errors do not leak infrastructure or query details',async()=>{
  stub(prisma.application,'findMany',async()=>{throw new Error('password=secret SQL private data')});
  const res=response();await applications.listApplications({user:{id:'me',role:'tenant'}},res);
  assert.equal(res.statusCode,500);assert.ok(!JSON.stringify(res.body).includes('secret'));
+});
+
+test('write limits apply to the verified user independently of other users', async () => {
+ const express = require('express');
+ const {createServer} = require('node:http');
+ const {once} = require('node:events');
+ const {writeLimit} = require('../src/middleware/writeLimit');
+ const app = express();
+ app.post('/:testUser', (req, _res, next) => { req.user={id:req.params.testUser}; next(); }, writeLimit(1), (_req,res) => res.sendStatus(204));
+ const server = createServer(app).listen(0,'127.0.0.1');
+ await once(server,'listening');
+ try {
+   const post = user => fetch('http://127.0.0.1:'+server.address().port+'/'+user,{method:'POST'});
+   assert.equal((await post('a')).status,204);
+   const retry = await post('a');
+   assert.equal(retry.status,429);
+   assert.ok(Number(retry.headers.get('retry-after')) > 0);
+   assert.equal((await post('b')).status,204);
+ } finally { await new Promise(resolve=>server.close(resolve)); }
 });

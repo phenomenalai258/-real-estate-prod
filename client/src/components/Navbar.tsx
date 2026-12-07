@@ -129,8 +129,11 @@ const Navbar = () => {
                       )
                     }
                   >
-                    Go to Dashboard
+                    O meu painel
                   </DropdownMenuItem>
+                  {authUser.isAdmin && (
+                    <DropdownMenuItem onClick={() => router.push("/admin")}>Administração</DropdownMenuItem>
+                  )}
                   <DropdownMenuSeparator className="bg-primary-200" />
                   <DropdownMenuItem
                     className="cursor-pointer hover:!bg-primary-700 hover:!text-primary-100"
@@ -141,13 +144,13 @@ const Navbar = () => {
                       )
                     }
                   >
-                    Settings
+                    Definições
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     className="cursor-pointer hover:!bg-primary-700 hover:!text-primary-100"
                     onClick={handleSignOut}
                   >
-                    Sign out
+                    Sair
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>

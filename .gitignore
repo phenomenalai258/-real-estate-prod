@@ -23,3 +23,5 @@ server/.env
 client/.next/
 node_modules
 *.tsbuildinfo
+client/test-results/
+client/playwright-report/

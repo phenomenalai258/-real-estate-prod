@@ -1,3 +1,4 @@
+import { writeLimit } from "../middleware/writeLimit";
 import express from "express";
 import {
   getProperties,
@@ -30,6 +31,7 @@ router.get("/:id", getProperty);
 router.post(
   "/",
   authMiddleware(["manager"]),
+  writeLimit(10),
   upload.array("photos"),
   createProperty
 );

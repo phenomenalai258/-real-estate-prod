@@ -25,7 +25,7 @@ test('another owner cannot edit, withdraw or republish',async()=>{
 });
 test('mass assignment, empty bodies and malformed values never reach database',async()=>{
  stub(prisma.property,'updateMany',()=>assert.fail('invalid write'));
- for(const body of [{managerCognitoId:'attacker'},{locationId:1},{photoUrls:[]},{isPublished:'false'},{isParkingIncluded:1},{pricePerMonth:0},{pricePerMonth:'1000'},{pricePerMonth:Infinity},{securityDeposit:-1},{name:' '},{description:'x'.repeat(10001)},{},[],null]){
+ for(const body of [{isSuspended:false},{managerCognitoId:'attacker'},{locationId:1},{photoUrls:[]},{isPublished:'false'},{isParkingIncluded:1},{pricePerMonth:0},{pricePerMonth:'1000'},{pricePerMonth:Infinity},{securityDeposit:-1},{name:' '},{description:'x'.repeat(10001)},{},[],null]){
   const res=response();await updateProperty(request(body),res);assert.equal(res.statusCode,400);
  }
  const res=response();await updateProperty({...request({isPublished:false}),params:{id:'no'}},res);assert.equal(res.statusCode,400);
@@ -43,7 +43,7 @@ test('public detail requires publication and private detail requires ownership',
  for(const handler of [getProperty,getManagedProperty]){
   const res=response();await handler(request({}),res);assert.equal(res.statusCode,404);
  }
- assert.deepEqual(queries,[{id:4,isPublished:true},{id:4,managerCognitoId:'owner'}]);
+ assert.deepEqual(queries,[{id:4,isPublished:true,isSuspended:false},{id:4,managerCognitoId:'owner'}]);
 });
 test('search including favorite filters always excludes withdrawn listings',async()=>{
  stub(prisma,'$queryRaw',async q=>{assert.match(q.sql,/p\."isPublished" = true/);return []});
@@ -52,7 +52,7 @@ test('search including favorite filters always excludes withdrawn listings',asyn
  }
 });
 test('withdrawn and missing listings reject new applications',async()=>{
- for(const property of [null,{id:4,isPublished:false}]){
+ for(const property of [null,{id:4,isPublished:false},{id:4,isPublished:true,isSuspended:true}]){
   stub(prisma,'$transaction',async fn=>fn({property:{findUnique:async()=>property},application:{findFirst:()=>assert.fail('must stop'),create:()=>assert.fail('must not create')}}));
   const res=response();await createApplication(request({propertyId:4,name:'Ana',email:'ana@example.com',phoneNumber:'841234567'}),res);assert.equal(res.statusCode,404);
  }

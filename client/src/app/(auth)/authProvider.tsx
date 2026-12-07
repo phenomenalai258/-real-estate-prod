@@ -154,7 +154,7 @@ const Auth = ({ children }: { children: React.ReactNode }) => {
 
   const isAuthPage = pathname.match(/^\/(signin|signup)$/);
   const isDashboardPage =
-    pathname.startsWith("/manager") || pathname.startsWith("/tenants");
+    pathname === "/admin" || pathname.startsWith("/manager") || pathname.startsWith("/tenants");
 
   // Redirect authenticated users away from auth pages
   useEffect(() => {

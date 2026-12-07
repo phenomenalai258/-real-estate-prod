@@ -4,7 +4,7 @@ Plataforma imobiliária para Moçambique, começando por Maputo. Âmbito confirm
 
 ## Estado desta etapa
 
-Base original preservada: `master`, commit `32828d842dc3b82c14cf45ffe1ea3d620c4c4a7b`. Desenvolvimento no ramo separado `codex/monthly-rental-readiness`. Guardar código no GitHub não publica a plataforma nem executa migrações em serviços reais.
+Base original preservada: `master`, commit `32828d842dc3b82c14cf45ffe1ea3d620c4c4a7b`. Preparação do lançamento no ramo `codex/preparacao-lancamento`. O [checklist de lançamento](docs/checklist-lancamento.md) regista os resultados e as verificações pendentes. Guardar código no GitHub não publica a plataforma nem executa migrações em serviços reais.
 
 Ver [como continuar o desenvolvimento no GitHub](docs/github-workflow.md). A branch `master` deve permanecer como referência do código original; não juntar nela as alterações da socasas sem nova decisão explícita.
 

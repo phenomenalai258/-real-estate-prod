@@ -78,10 +78,10 @@ const Card = ({
           <div className="flex items-center mb-2">
             <Star className="w-4 h-4 text-yellow-400 mr-1" />
             <span className="font-semibold">
-              {property.averageRating.toFixed(1)}
+              {property.averageRating?.toFixed(1) ?? "—"}
             </span>
             <span className="text-gray-600 ml-1">
-              ({property.numberOfReviews} Reviews)
+              ({property.numberOfReviews} avaliações)
             </span>
           </div>
           <p className="text-lg font-bold mb-3">
@@ -92,11 +92,11 @@ const Card = ({
         <div className="flex justify-between items-center gap-4 text-gray-600 mt-5">
           <span className="flex items-center">
             <Bed className="w-5 h-5 mr-2" />
-            {property.beds} Bed
+            {property.beds} quartos
           </span>
           <span className="flex items-center">
             <Bath className="w-5 h-5 mr-2" />
-            {property.baths} Bath
+            {property.baths} WC
           </span>
           <span className="flex items-center">
             <House className="w-5 h-5 mr-2" />

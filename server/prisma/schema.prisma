@@ -84,6 +84,8 @@ model Property {
   propertyType      PropertyType
   postedDate        DateTime     @default(now())
   isPublished       Boolean      @default(true)
+  isSuspended       Boolean      @default(false)
+  moderationEvents  ModerationEvent[]
   averageRating     Float?       @default(0)
   numberOfReviews   Int?         @default(0)
   locationId        Int
@@ -174,4 +176,16 @@ model Payment {
   leaseId       Int
 
   lease Lease @relation(fields: [leaseId], references: [id])
+}
+
+model ModerationEvent {
+  id          Int      @id @default(autoincrement())
+  propertyId  Int
+  property    Property @relation(fields: [propertyId], references: [id])
+  actorId     String
+  suspended   Boolean
+  reason      String
+  createdAt   DateTime @default(now())
+
+  @@index([propertyId, id])
 }

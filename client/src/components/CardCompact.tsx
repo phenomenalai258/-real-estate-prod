@@ -30,12 +30,12 @@ const CardCompact = ({
         <div className="absolute bottom-2 left-2 flex gap-1 flex-col">
           {property.isPetsAllowed && (
             <span className="bg-white/80 text-black text-xs font-semibold px-2 py-1 rounded-full w-fit">
-              Pets
+              Aceita animais
             </span>
           )}
           {property.isParkingIncluded && (
             <span className="bg-white/80 text-black text-xs font-semibold px-2 py-1 rounded-full">
-              Parking
+              Estacionamento
             </span>
           )}
         </div>
@@ -78,7 +78,7 @@ const CardCompact = ({
           <div className="flex text-sm items-center">
             <Star className="w-3 h-3 text-yellow-400 mr-1" />
             <span className="font-semibold">
-              {property.averageRating.toFixed(1)}
+              {property.averageRating?.toFixed(1) ?? "—"}
             </span>
             <span className="text-gray-600 ml-1">
               ({property.numberOfReviews})

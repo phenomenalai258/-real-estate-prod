@@ -13,7 +13,7 @@ const PropertyOverview = ({ propertyId }: PropertyOverviewProps) => {
 
   if (isLoading) return <>A carregar…</>;
   if (isError || !property) {
-    return <>Property not Found</>;
+    return <>Imóvel indisponível</>;
   }
 
   return (
@@ -36,8 +36,8 @@ const PropertyOverview = ({ propertyId }: PropertyOverviewProps) => {
           <div className="flex justify-between items-center gap-3">
             <span className="flex items-center text-yellow-500">
               <Star className="w-4 h-4 mr-1 fill-current" />
-              {property.averageRating.toFixed(1)} ({property.numberOfReviews}{" "}
-              Reviews)
+              {property.averageRating?.toFixed(1) ?? "—"} ({property.numberOfReviews}{" "}
+              avaliações)
             </span>
 
           </div>
@@ -56,12 +56,12 @@ const PropertyOverview = ({ propertyId }: PropertyOverviewProps) => {
           <div className="border-l border-gray-300 h-10"></div>
           <div>
             <div className="text-sm text-gray-500">Quartos</div>
-            <div className="font-semibold">{property.beds} bd</div>
+            <div className="font-semibold">{property.beds}</div>
           </div>
           <div className="border-l border-gray-300 h-10"></div>
           <div>
             <div className="text-sm text-gray-500">Casas de banho</div>
-            <div className="font-semibold">{property.baths} ba</div>
+            <div className="font-semibold">{property.baths}</div>
           </div>
           <div className="border-l border-gray-300 h-10"></div>
           <div>

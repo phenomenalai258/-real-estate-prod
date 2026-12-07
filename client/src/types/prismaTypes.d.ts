@@ -17,7 +17,7 @@ export type PrismaPromise<T> = $Public.PrismaPromise<T>
  * Model Property
  * 
  */
-export type Property = $Result.DefaultSelection<Prisma.$PropertyPayload> & { isPublished: boolean; salePrice: number | null }
+export type Property = $Result.DefaultSelection<Prisma.$PropertyPayload> & { isPublished: boolean; isSuspended: boolean; salePrice: number | null }
 /**
  * Model Manager
  * 

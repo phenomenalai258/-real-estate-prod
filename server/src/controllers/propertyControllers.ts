@@ -42,7 +42,7 @@ export const getProperties = async (
       if (value !== undefined && value !== "any" && (typeof value !== "string" || !value.trim() || !Number.isFinite(Number(value)))) throw new HttpError(400, "Filtro numérico inválido.");
     }
     if (propertyType && propertyType !== "any" && !Object.values(PropertyType).includes(propertyType as PropertyType)) throw new HttpError(400, "Tipo de imóvel inválido.");
-    const whereConditions: Prisma.Sql[] = [Prisma.sql`p."isPublished" = true`];
+    const whereConditions: Prisma.Sql[] = [Prisma.sql`p."isPublished" = true AND p."isSuspended" = false`];
 
     const offer = req.query.offer;
     if (offer !== undefined && offer !== "rent" && offer !== "sale") throw new HttpError(400, "Modalidade inválida.");
@@ -85,13 +85,13 @@ export const getProperties = async (
       whereConditions.push(Prisma.sql`p.baths >= ${Number(baths)}`);
     }
 
-    if (squareFeetMin) {
+    if (squareFeetMin && squareFeetMin !== "any") {
       whereConditions.push(
         Prisma.sql`p."squareFeet" >= ${Number(squareFeetMin)}`
       );
     }
 
-    if (squareFeetMax) {
+    if (squareFeetMax && squareFeetMax !== "any") {
       whereConditions.push(
         Prisma.sql`p."squareFeet" <= ${Number(squareFeetMax)}`
       );
@@ -185,7 +185,7 @@ const getPropertyDetails = async (req: Request, res: Response, managed: boolean)
   try {
     const { id } = req.params;
     const property = await prisma.property.findFirst({
-      where: { id: positiveId(id), ...(managed ? { managerCognitoId: req.user!.id } : { isPublished: true }) },
+      where: { id: positiveId(id), ...(managed ? { managerCognitoId: req.user!.id } : { isPublished: true, isSuspended: false }) },
       include: {
         location: true,
       },

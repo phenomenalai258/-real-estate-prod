@@ -3,7 +3,7 @@ import { CognitoJwtVerifier } from "aws-jwt-verify";
 
 declare global {
   namespace Express {
-    interface Request { user?: { id: string; role: "tenant" | "manager" }; }
+    interface Request { user?: { id: string; role: "tenant" | "manager"; isAdmin?: boolean }; }
   }
 }
 export function createTokenVerifier() {
@@ -28,7 +28,9 @@ export const authMiddleware = (allowedRoles: string[]) =>
       if (!payload.sub || (role !== "tenant" && role !== "manager") || !allowedRoles.includes(role)) {
         res.status(403).json({ message: "Não tem permissão para esta operação." }); return;
       }
-      req.user = { id: payload.sub, role };
+      const groups = payload["cognito:groups"];
+      const isAdmin = Array.isArray(groups) && groups.includes("socasas-admin");
+      req.user = { id: payload.sub, role, ...(isAdmin && { isAdmin: true }) };
       next();
     } catch {
       res.status(401).json({ message: "Sessão inválida ou expirada." });
@@ -37,6 +39,14 @@ export const authMiddleware = (allowedRoles: string[]) =>
 export function requireOwnProfile(req: Request, res: Response, next: NextFunction): void {
   if (!req.user || req.params.cognitoId !== req.user.id) {
     res.status(403).json({ message: "Só pode aceder ao seu próprio perfil." }); return;
+  }
+  next();
+}
+
+export function requireAdmin(req: Request, res: Response, next: NextFunction): void {
+  if (!req.user?.isAdmin) {
+    res.status(403).json({ message: "Acesso reservado à administração." });
+    return;
   }
   next();
 }

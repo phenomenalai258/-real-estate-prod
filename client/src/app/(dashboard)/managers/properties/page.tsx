@@ -30,7 +30,7 @@ const Properties = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {managerProperties?.map((property) => (
           <div key={property.id} className="space-y-2">
-          <p className="text-sm font-medium">{property.isPublished ? "Publicado" : "Retirado da pesquisa"}</p>
+          <p className="text-sm font-medium">{property.isSuspended ? "Suspenso pela administração" : property.isPublished ? "Publicado" : "Retirado da pesquisa"}</p>
           <Card
             property={property}
             isFavorite={false}

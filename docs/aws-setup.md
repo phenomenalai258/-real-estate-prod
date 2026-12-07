@@ -22,7 +22,7 @@ Mapbox já faz parte do código original para mapas. É um serviço externo à A
 
 O proprietário cria ou utiliza a sua própria conta AWS, introduzindo pessoalmente os dados de identidade e pagamento. Activar MFA na conta principal e utilizar uma identidade administrativa separada para o trabalho diário. Não criar nem enviar chaves root no chat ou no GitHub.
 
-Antes de criar recursos, escolher região comum com Amplify Hosting, Cognito, EC2 e RDS PostgreSQL disponíveis e avaliar acesso desde Maputo. Configurar alertas de custos e confirmar uma estimativa no AWS Pricing Calculator. Os alertas não garantem um limite rígido de gastos. A estimativa deve incluir EC2, EBS, IPv4, ALB, RDS, backups, armazenamento/fotografias/tráfego, Amplify, Cognito, logs e DNS. Não assumir que créditos promocionais cobrem o ambiente inteiro.
+A região escolhida é `eu-north-1` (Estocolmo). Antes de criar recursos, confirmar o custo e o desempenho desde Maputo. Configurar alertas de custos e confirmar uma estimativa no AWS Pricing Calculator. Os alertas não garantem um limite rígido de gastos. A estimativa deve incluir EC2, EBS, IPv4, ALB, RDS, backups, armazenamento/fotografias/tráfego, Amplify, Cognito, logs e DNS. Não assumir que créditos promocionais cobrem o ambiente inteiro.
 
 ## 2. Fundação: contas e fotografias
 
