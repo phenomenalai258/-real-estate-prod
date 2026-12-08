@@ -16,7 +16,8 @@ export function createTokenVerifier() {
 let verifier: ReturnType<typeof createTokenVerifier> | undefined;
 export const authMiddleware = (allowedRoles: string[]) =>
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    const match = /^Bearer ([^\s]+)$/i.exec(req.headers.authorization || "");
+    const authorization = process.env.SOCASAS_SIGNED_PILOT === "true" ? req.get("X-Socasas-Session") : req.headers.authorization;
+    const match = /^Bearer ([^\s]+)$/i.exec(authorization || "");
     if (!match) { res.status(401).json({ message: "É necessário iniciar sessão." }); return; }
     if (!process.env.COGNITO_USER_POOL_ID || !process.env.COGNITO_CLIENT_ID) {
       res.status(503).json({ message: "Autenticação ainda não configurada." }); return;
