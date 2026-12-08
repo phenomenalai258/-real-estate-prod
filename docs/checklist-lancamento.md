@@ -17,7 +17,7 @@
 
 **Ensaio de 8 de Dezembro de 2026.** A instalação 2 do Amplify terminou com sucesso. O site privado consultou a base de dados através da API e devolveu `ready` no navegador. A pesquisa de Maputo abriu com zero imóveis. O site pediu autenticação ao visitante sem credenciais, a API recusou pedidos sem assinatura e a administração exigiu uma sessão. As quatro migrações estão aplicadas. A permissão temporária de instalação foi retirada.
 
-**Próximo passo.** Publicar anúncios fictícios com fotografia e verificar o contacto de compra e a candidatura de arrendamento de ponta a ponta no ensaio privado. Confirmar também recuperação por email e restauro RDS antes de abrir ao público. Rever consumo e encerramento no fim dos sete dias autorizados.
+**Próximo passo.** Confirmar recuperação por email e restauro de uma cópia RDS isolada antes de abrir ao público. Rever consumo e encerramento no fim dos sete dias autorizados.
 
 ## Ensaio privado e publicação
 
@@ -49,3 +49,15 @@ Consulta de 7 de Dezembro de 2026 em eu-north-1: nenhuma instância EC2, base RD
 ## Conta única para procurar e publicar
 
 Cada conta pode mudar de actividade, incluindo contas antigas. Os pedidos e anúncios continuam associados ao mesmo identificador. Validação local em 8 de Dezembro: compilação TypeScript, 31 testes de servidor e 6 de cliente aprovados. A cobertura inclui a mudança nos dois sentidos e a recusa do modo administrativo.
+
+## Ensaio integrado de venda e arrendamento
+
+- [x] Versão 4092db4 instalada no Amplify privado. Bateria completa aprovada no [GitHub](https://github.com/phenomenalai258/-real-estate-prod/actions/runs/48114211203).
+- [x] Duas contas fictícias entraram no Cognito e utilizaram a actividade oposta à escolhida no registo. Foram eliminadas do Cognito no fim do teste.
+- [x] Dois anúncios de ensaio, um de venda e outro de arrendamento, foram publicados pela API com duas fotografias cada. Pesquisa por bairro e modalidade, aprovação, recusa, visibilidade da resposta e isolamento entre proprietários passaram na AWS.
+- [x] Confirmados bloqueio de administração para o interessado, suspensão e reposição dos anúncios. A aprovação não criou contrato. O navegador carregou a fotografia de capa do arrendamento e mostrou renda, caução e taxa de candidatura.
+- [x] Capa, revisão antes de publicar, partilha, rascunho no dispositivo e requisitos de palavra-passe em português disponíveis na versão privada.
+- [ ] Exercitar todo o formulário de publicação num telemóvel, incluindo recuperação do rascunho e alteração da capa.
+- [ ] Confirmar recepção do código de recuperação numa caixa de teste e alteração da palavra-passe.
+- [ ] Repor uma cópia RDS em ambiente isolado e comparar anúncios, pedidos e histórico. A AWS indica recuperação disponível e retenção de um dia. O restauro local anterior continua registado.
+- [ ] Confirmar retirada dos dois anúncios fictícios antes da abertura. Rever domínio, suporte e autorização de publicação.
