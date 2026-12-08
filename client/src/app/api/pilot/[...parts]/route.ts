@@ -22,6 +22,8 @@ async function forward(req: NextRequest, context: {params: Promise<{parts:string
     const headers: Record<string,string> = {host:target.host};
     const session = req.headers.get("x-socasas-session");
     if (session) headers["x-socasas-session"] = session;
+    const mode = req.headers.get("x-socasas-mode");
+    if (mode) headers["x-socasas-mode"] = mode;
     const contentType = req.headers.get("content-type");
     if (contentType) headers["content-type"] = contentType;
     const body = req.method === "GET" ? undefined : new Uint8Array(await req.arrayBuffer());

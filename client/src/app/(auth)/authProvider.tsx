@@ -74,14 +74,14 @@ const components = {
         <>
           <Authenticator.SignUp.FormFields />
           <RadioGroupField
-            legend="Como pretende usar a socasas?"
+            legend="Por onde quer começar? Pode mudar depois com a mesma conta."
             name="custom:role"
             errorMessage={validationErrors?.["custom:role"]}
             hasError={!!validationErrors?.["custom:role"]}
             isRequired
           >
             <Radio value="tenant">Procuro um imóvel</Radio>
-            <Radio value="manager">Sou proprietário ou gestor</Radio>
+            <Radio value="manager">Quero publicar um imóvel</Radio>
           </RadioGroupField>
         </>
       );

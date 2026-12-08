@@ -15,7 +15,9 @@
 | [ ] Ensaio privado AWS | Verificar contas, fotografias e recuperação usando os serviços reais. | Acesso renovado em 7 de Dezembro. Plano gratuito activo com 100 USD disponíveis e fim previsto em 6 de Junho de 2027. A configuração aponta para `eu-north-1`. |
 | [ ] Lançamento público | Domínio, suporte, custos e autorização final. | Executar novamente a bateria completa sobre a versão exacta a publicar. |
 
-**Próximo passo:** ligar o Amplify de Estocolmo ao repositório pelo GitHub para preparar o site privado. O ensaio foi autorizado. A API, a base de dados e o site ainda aguardam instalação. Verificações finais de código passaram no [GitHub](https://github.com/phenomenalai258/-real-estate-prod/actions/runs/47762467773).
+**Ensaio de 8 de Dezembro de 2026.** A instalação 2 do Amplify terminou com sucesso. O site privado consultou a base de dados através da API e devolveu `ready` no navegador. A pesquisa de Maputo abriu com zero imóveis. O site pediu autenticação ao visitante sem credenciais, a API recusou pedidos sem assinatura e a administração exigiu uma sessão. As quatro migrações estão aplicadas. A permissão temporária de instalação foi retirada.
+
+**Próximo passo.** Publicar anúncios fictícios com fotografia e verificar o contacto de compra e a candidatura de arrendamento de ponta a ponta no ensaio privado. Confirmar também recuperação por email e restauro RDS antes de abrir ao público. Rever consumo e encerramento no fim dos sete dias autorizados.
 
 ## Ensaio privado e publicação
 
@@ -43,3 +45,7 @@ Acrescem o site no Amplify, imagens e transferência S3/CloudFront, autenticaç�
 Fontes públicas da região consultadas no cálculo de 7 de Dezembro. [EC2](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/eu-north-1/index.csv) · [RDS](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/eu-north-1/index.csv) · [Balanceamento](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/current/eu-north-1/index.csv) · [IPv4](https://aws.amazon.com/vpc/pricing/).
 
 Consulta de 7 de Dezembro de 2026 em eu-north-1: nenhuma instância EC2, base RDS, aplicação Amplify ou balanceador ELBv2. Sete dias de infraestrutura no cenário acima representam cerca de 13,92 USD antes dos serviços adicionais. A duração efectiva depende do consumo e dos serviços elegíveis.
+
+## Conta única para procurar e publicar
+
+Cada conta pode mudar de actividade, incluindo contas antigas. Os pedidos e anúncios continuam associados ao mesmo identificador. Validação local em 8 de Dezembro: compilação TypeScript, 31 testes de servidor e 6 de cliente aprovados. A cobertura inclui a mudança nos dois sentidos e a recusa do modo administrativo.

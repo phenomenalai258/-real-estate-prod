@@ -121,6 +121,15 @@ test('middleware grants only the verified role and rejects invalid signatures',a
    assert.equal(entered,allowed);
    assert.equal(result.statusCode,allowed ? 200 : 403);
  }
+ for (const [initial,mode] of [['tenant','manager'],['manager','tenant']]) {
+   const request = {headers:{authorization:'Bearer '+token({'custom:role':initial}),'x-socasas-mode':mode}};
+   await authMiddleware([mode])(request,response(),()=>{});
+   assert.deepEqual(request.user,{id:'tenant-a',role:mode});
+ }
+ const invalidMode={headers:{authorization:'Bearer '+token(),'x-socasas-mode':'admin'}};
+ const denied=response();
+ await authMiddleware(['manager','tenant'])(invalidMode,denied,()=>assert.fail('invalid activity'));
+ assert.equal(denied.statusCode,403);
  const forged=generateKeyPairSync('rsa',{modulusLength:2048});
  const bad=response();await authMiddleware(['tenant'])({headers:{authorization:'Bearer '+token({},forged.privateKey)}},bad,()=>assert.fail('forgery accepted'));
  assert.equal(bad.statusCode,401);

@@ -11,6 +11,12 @@ import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { fetchAuthSession, getCurrentUser } from "aws-amplify/auth";
 import { FiltersState } from ".";
 
+function accountMode(id: string, registeredRole: unknown) {
+  const selected = typeof window !== "undefined" && sessionStorage.getItem("socasas.mode." + id);
+  if (selected === "tenant" || selected === "manager") return selected;
+  return registeredRole === "manager" ? "manager" : "tenant";
+}
+
 export type PropertyChanges = Partial<Pick<Property, "name" | "description" | "salePrice" | "pricePerMonth" | "securityDeposit" | "applicationFee" | "isPetsAllowed" | "isParkingIncluded" | "isPublished">>;
 
 interface AdminOverview {
@@ -31,7 +37,8 @@ export const api = createApi({
     prepareHeaders: async (headers) => {
       const session = await fetchAuthSession().catch(() => ({ tokens: undefined }));
       const { idToken } = session.tokens ?? {};
-      if (idToken) {
+      if (idToken?.payload.sub) {
+        headers.set("X-Socasas-Mode", accountMode(idToken.payload.sub, idToken.payload["custom:role"]));
         headers.set(process.env.NEXT_PUBLIC_SIGNED_PILOT === "true" ? "X-Socasas-Session" : "Authorization", `Bearer ${idToken}`);
       }
       return headers;
@@ -55,7 +62,7 @@ export const api = createApi({
           const session = await fetchAuthSession();
           const { idToken } = session.tokens ?? {};
           const user = await getCurrentUser();
-          const userRole = idToken?.payload["custom:role"] as string;
+          const userRole = accountMode(user.userId, idToken?.payload["custom:role"]);
 
           const endpoint =
             userRole === "manager"

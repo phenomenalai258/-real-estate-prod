@@ -27,6 +27,13 @@ const Navbar = () => {
   const isDashboardPage =
     pathname.includes("/managers") || pathname.includes("/tenants");
 
+  function switchMode(mode: "tenant" | "manager") {
+    if (!authUser) return;
+    sessionStorage.setItem("socasas.mode." + authUser.cognitoInfo.userId, mode);
+    // A full navigation clears cached profile details and inboxes from the previous mode.
+    window.location.assign(mode === "manager" ? "/managers/newproperty" : "/search");
+  }
+
   const handleSignOut = async () => {
     await signOut();
     window.location.href = "/";
@@ -96,6 +103,9 @@ const Navbar = () => {
         <div className="flex items-center gap-5">
           {authUser ? (
             <>
+              <Button size="sm" variant="secondary" onClick={() => switchMode(authUser.userRole === "manager" ? "tenant" : "manager")}>
+                {authUser.userRole === "manager" ? "Procurar imóvel" : "Publicar imóvel"}
+              </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger aria-label="Menu da conta" className="flex items-center gap-2 focus:outline-none">
                   <Avatar>

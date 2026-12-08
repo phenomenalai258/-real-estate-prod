@@ -25,6 +25,7 @@ export const createApplication = async (req: Request, res: Response): Promise<vo
     const application = await prisma.$transaction(async tx => {
       const property = await tx.property.findUnique({ where: { id: propertyId } });
       if (!property || !property.isPublished || property.isSuspended) throw new HttpError(404, "Este anúncio já não está disponível para candidaturas.");
+      if (property.managerCognitoId === tenantCognitoId) throw new HttpError(400, "Este anúncio é seu.");
       const existing = await tx.application.findFirst({ where: { propertyId, tenantCognitoId, status: { in: ["Pending", "Approved"] } } });
       if (existing) throw new HttpError(409, "Já existe uma candidatura em curso para este imóvel.");
       return tx.application.create({

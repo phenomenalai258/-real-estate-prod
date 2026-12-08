@@ -25,8 +25,12 @@ export const authMiddleware = (allowedRoles: string[]) =>
     try {
       verifier ??= createTokenVerifier();
       const payload = await verifier.verify(match[1]);
-      const role = payload["custom:role"];
-      if (!payload.sub || (role !== "tenant" && role !== "manager") || !allowedRoles.includes(role)) {
+      const registeredRole = payload["custom:role"];
+      const mode = req.headers["x-socasas-mode"] ?? registeredRole;
+      // Both account activities are available to ordinary members. Admin access
+      // still requires a signed group claim, and records are scoped to sub.
+      const role = mode;
+      if (!payload.sub || (registeredRole !== "tenant" && registeredRole !== "manager") || (role !== "tenant" && role !== "manager") || !allowedRoles.includes(role)) {
         res.status(403).json({ message: "Não tem permissão para esta operação." }); return;
       }
       const groups = payload["cognito:groups"];
