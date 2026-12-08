@@ -19,13 +19,14 @@ export const propertySchema = z.object({
   baths: z.coerce.number<number>().positive().min(0).max(10).int(),
   squareFeet: z.coerce.number<number>().int().positive(),
   propertyType: z.nativeEnum(PropertyTypeEnum),
-  address: z.string().min(1, "Indique o endereço"),
+  address: z.string().trim().min(1, "Indique o bairro").max(90).refine(value => !value.includes(" · "), "Indique apenas o bairro neste campo."),
+  reference: z.string().max(150).optional(),
   city: z.string().min(1, "Indique a cidade"),
   state: z.string().min(1, "Indique a província"),
   country: z.string().min(1, "Indique o país"),
   postalCode: z.string(),
-  latitude: z.coerce.number<number>().min(-90).max(90),
-  longitude: z.coerce.number<number>().min(-180).max(180),
+  latitude: z.coerce.number<number>().min(-90).max(90).optional(),
+  longitude: z.coerce.number<number>().min(-180).max(180).optional(),
 }).refine(data => data.offer === "sale" || (data.price >= 1 && data.price <= 100000000), { path: ["price"], message: "Indique uma renda entre 1 e 100 000 000 MT." });
 
 export type PropertyFormData = z.infer<typeof propertySchema>;

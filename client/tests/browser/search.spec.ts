@@ -10,7 +10,7 @@ for (const mode of ["rent", "sale"] as const) {
       const listing = {
         id: 7, name: sale ? "Casa à venda" : "Casa para arrendar", location: {city:"Maputo",address:"Sommerschield"},
         salePrice: sale ? 2500000 : null, pricePerMonth: sale ? null : 18000, photoUrls: [],
-        beds: 2, baths: 1, squareFeet: 900, averageRating:null, numberOfReviews:0,
+        propertyType: "Apartment", beds: 2, baths: 1, squareFeet: 900, averageRating:null, numberOfReviews:0,
       };
       return route.fulfill({json: search.get("location") === "Maputo" ? [listing] : []});
     });

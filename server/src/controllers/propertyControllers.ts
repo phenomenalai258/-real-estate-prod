@@ -17,6 +17,19 @@ const s3Client = new S3Client({
   region: process.env.AWS_REGION,
 });
 
+export async function getNeighbourhoods(req: Request, res: Response) {
+  try {
+    const sale = req.query.offer === "sale";
+    const rows = await prisma.$queryRaw<{ name: string }[]>`
+      SELECT DISTINCT split_part(l.address, ' · ', 1) AS name
+      FROM "Location" l JOIN "Property" p ON p."locationId" = l.id
+      WHERE p."isPublished" AND NOT p."isSuspended" AND strpos(l.address, ' · ') > 1
+        AND ${sale ? Prisma.sql`p."salePrice" IS NOT NULL` : Prisma.sql`p."pricePerMonth" IS NOT NULL`}
+      ORDER BY name LIMIT 100`;
+    res.json(rows.map(row => row.name));
+  } catch (error) { respondError(res, error); }
+}
+
 export const getProperties = async (
   req: Request,
   res: Response
@@ -195,7 +208,7 @@ const getPropertyDetails = async (req: Request, res: Response, managed: boolean)
       const coordinates: { coordinates: string }[] =
         await prisma.$queryRaw`SELECT ST_asText(coordinates) as coordinates from "Location" where id = ${property.location.id}`;
 
-      const geoJSON: any = wktToGeoJSON(coordinates[0]?.coordinates || "");
+      const geoJSON: any = coordinates[0]?.coordinates && !coordinates[0].coordinates.includes("EMPTY") ? wktToGeoJSON(coordinates[0].coordinates) : { coordinates: [null, null] };
       const longitude = geoJSON.coordinates[0];
       const latitude = geoJSON.coordinates[1];
 
@@ -280,7 +293,8 @@ export const createProperty = async (
     }
     for (const key of ["isPetsAllowed", "isParkingIncluded"]) if (!["true", "false"].includes(propertyData[key])) throw new HttpError(400, "Condição inválida.");
     const latitude = Number(rawLatitude), longitude = Number(rawLongitude);
-    if (rawLatitude === undefined || rawLongitude === undefined || rawLatitude === "" || rawLongitude === "" || !Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) throw new HttpError(400, "Indique coordenadas válidas.");
+    const hasPoint = rawLatitude !== undefined || rawLongitude !== undefined;
+    if (hasPoint && (rawLatitude == null || rawLongitude == null || rawLatitude === "" || rawLongitude === "" || !Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180)) throw new HttpError(400, "Indique coordenadas válidas.");
     if (!files?.length) throw new HttpError(400, "Adicione pelo menos uma fotografia.");
     for (const file of files) {
       const b = file.buffer;
@@ -313,7 +327,7 @@ export const createProperty = async (
     // Location and property must be committed together.
     const [location] = await tx.$queryRaw<Location[]>`
       INSERT INTO "Location" (address, city, state, country, "postalCode", coordinates)
-      VALUES (${address}, ${city}, ${state}, ${country}, ${postalCode}, ST_SetSRID(ST_MakePoint(${longitude}, ${latitude}), 4326))
+      VALUES (${address}, ${city}, ${state}, ${country}, ${postalCode}, ${hasPoint ? Prisma.sql`ST_SetSRID(ST_MakePoint(${longitude}, ${latitude}), 4326)` : Prisma.sql`ST_GeogFromText('SRID=4326;POINT EMPTY')`})
       RETURNING id, address, city, state, country, "postalCode", ST_AsText(coordinates) as coordinates;
     `;
 

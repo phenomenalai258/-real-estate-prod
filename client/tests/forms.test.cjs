@@ -20,6 +20,11 @@ const property={name:'Apartamento em Maputo',description:'Arrendamento mensal',o
 test('monthly property accepts zero deposit/fee, optional postal code and decimal coordinates',()=>{
  assert.equal(propertySchema.parse(property).securityDeposit,0);
 });
+test('publication accepts a neighbourhood without invented coordinates',()=>{
+ const input={...property,address:'Polana',reference:'Perto da escola',latitude:undefined,longitude:undefined};
+ assert.equal(propertySchema.parse(input).latitude,undefined);
+ assert.equal(propertySchema.safeParse({...input,address:'   '}).success,false);
+});
 test('property form rejects missing photos, SVG and files above 5 MB',()=>{
  for(const photoUrls of [[],[new File(['<svg/>'],'image.svg',{type:'image/svg+xml'})],[new File([new Uint8Array(5*1024*1024+1)],'large.jpg',{type:'image/jpeg'})]]) assert.equal(propertySchema.safeParse({...property,photoUrls}).success,false);
 });

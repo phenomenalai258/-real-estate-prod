@@ -38,6 +38,16 @@ test("PostGIS: concurrent applications and approvals never create automatic leas
       assert.equal(found.statusCode,200);
       assert.deepEqual(found.body.map(row => row.id).sort((a,b) => a-b),ids);
     }
+    const {getNeighbourhoods} = require("../src/controllers/propertyControllers");
+    await prisma.location.update({where:{id:locationId},data:{address:prefix+" · Escola"}});
+    await prisma.$executeRaw`UPDATE "Location" SET coordinates=ST_GeogFromText('SRID=4326;POINT EMPTY') WHERE id=${locationId}`;
+    const withoutPin = res();
+    await getProperty({params:{id:String(saleId)}},withoutPin);
+    assert.equal(withoutPin.statusCode,200);
+    assert.equal(withoutPin.body.location.coordinates.latitude,null);
+    const neighbourhoods = res();
+    await getNeighbourhoods({query:{offer:"sale"}},neighbourhoods);
+    assert.ok(neighbourhoods.body.includes(prefix));
     const saleOwner = {user:{id:prefix+"-owner",role:"manager"},params:{id:String(saleId)}};
     const editedSale = res();
     await updateProperty({...saleOwner,body:{salePrice:2950000}},editedSale);

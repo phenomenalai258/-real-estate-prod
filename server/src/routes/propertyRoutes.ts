@@ -2,6 +2,7 @@ import { writeLimit } from "../middleware/writeLimit";
 import express from "express";
 import {
   getProperties,
+  getNeighbourhoods,
   getProperty,
   createProperty,
   getManagedProperty,
@@ -27,6 +28,7 @@ router.patch("/:id", authMiddleware(["manager"]), updateProperty);
 router.get("/:propertyId/leases", authMiddleware(["manager", "tenant"]), getLeases);
 
 router.get("/", getProperties);
+router.get("/neighbourhoods", getNeighbourhoods);
 router.get("/:id", getProperty);
 router.post(
   "/",

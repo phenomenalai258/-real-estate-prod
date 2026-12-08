@@ -7,6 +7,13 @@ import { Amplify } from "aws-amplify";
 import { I18n } from "aws-amplify/utils";
 import { translations } from "@aws-amplify/ui-react";
 I18n.putVocabularies(translations);
+I18n.putVocabulariesForLanguage("pt", {
+  "Password must have at least 12 characters": "Use pelo menos 12 caracteres.",
+  "Password must have lower case letters": "Inclua uma letra minúscula.",
+  "Password must have upper case letters": "Inclua uma letra maiúscula.",
+  "Password must have numbers": "Inclua um número.",
+  "Password must have special characters": "Inclua um símbolo, por exemplo ! ou @.",
+});
 I18n.setLanguage("pt");
 import {
   Authenticator,
@@ -24,6 +31,7 @@ const authConfigured = Boolean(process.env.NEXT_PUBLIC_AWS_COGNITO_USER_POOL_ID 
 if (authConfigured) Amplify.configure({
   Auth: {
     Cognito: {
+      passwordFormat: {minLength: 12, requireLowercase: true, requireUppercase: true, requireNumbers: true, requireSpecialCharacters: true},
       userPoolId: process.env.NEXT_PUBLIC_AWS_COGNITO_USER_POOL_ID!,
       userPoolClientId:
         process.env.NEXT_PUBLIC_AWS_COGNITO_USER_POOL_CLIENT_ID!,
@@ -72,6 +80,7 @@ const components = {
 
       return (
         <>
+          <p className="text-sm">Use pelo menos 12 caracteres na palavra-passe, incluindo maiúscula, minúscula, número e símbolo.</p>
           <Authenticator.SignUp.FormFields />
           <RadioGroupField
             legend="Por onde quer começar? Pode mudar depois com a mesma conta."

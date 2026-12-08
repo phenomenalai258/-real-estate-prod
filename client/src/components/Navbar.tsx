@@ -27,11 +27,11 @@ const Navbar = () => {
   const isDashboardPage =
     pathname.includes("/managers") || pathname.includes("/tenants");
 
-  function switchMode(mode: "tenant" | "manager") {
+  function switchMode(mode: "tenant" | "manager", destination?: string) {
     if (!authUser) return;
     sessionStorage.setItem("socasas.mode." + authUser.cognitoInfo.userId, mode);
     // A full navigation clears cached profile details and inboxes from the previous mode.
-    window.location.assign(mode === "manager" ? "/managers/newproperty" : "/search");
+    window.location.assign(destination || (mode === "manager" ? "/managers/newproperty" : "/search"));
   }
 
   const handleSignOut = async () => {
@@ -44,7 +44,7 @@ const Navbar = () => {
       className="fixed top-0 left-0 w-full z-50 shadow-xl"
       style={{ height: `${NAVBAR_HEIGHT}px` }}
     >
-      <div className="flex justify-between items-center w-full py-3 px-8 bg-primary-700 text-white">
+      <div className="flex justify-between items-center w-full py-3 px-3 md:px-8 bg-primary-700 text-white">
         <div className="flex items-center gap-4 md:gap-6">
           {isDashboardPage && (
             <div className="md:hidden">
@@ -59,7 +59,7 @@ const Navbar = () => {
             <div className="flex items-center gap-3">
 
               <Image src="/socasas-logo.jpg" alt="SÓ CASAS" width={48} height={48} className="rounded-full" />
-              <div className="text-xl font-bold">
+              <div className="hidden sm:block text-xl font-bold">
                 socasas
                 <span className="text-secondary-500 font-light hover:!text-primary-300">
 
@@ -69,6 +69,7 @@ const Navbar = () => {
           </Link>
           {isDashboardPage && authUser && (
             <Button
+              aria-label={authUser.userRole === "manager" ? "Publicar imóvel" : "Pesquisar imóveis"}
               variant="secondary"
               className="md:ml-4 bg-primary-50 text-primary-700 hover:bg-secondary-500 hover:text-primary-50"
               onClick={() =>
@@ -100,12 +101,13 @@ const Navbar = () => {
             Venda e arrendamento em Moçambique
           </p>
         )}
-        <div className="flex items-center gap-5">
+        <div className="flex items-center gap-2 md:gap-5">
           {authUser ? (
             <>
               <Button size="sm" variant="secondary" onClick={() => switchMode(authUser.userRole === "manager" ? "tenant" : "manager")}>
                 {authUser.userRole === "manager" ? "Procurar imóvel" : "Publicar imóvel"}
               </Button>
+              <button className="text-sm underline" onClick={() => switchMode("tenant", "/tenants/favorites")}>Favoritos</button>
               <DropdownMenu>
                 <DropdownMenuTrigger aria-label="Menu da conta" className="flex items-center gap-2 focus:outline-none">
                   <Avatar>
@@ -132,6 +134,8 @@ const Navbar = () => {
                   >
                     O meu painel
                   </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => switchMode("tenant", "/tenants/favorites")}>Favoritos</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => switchMode("manager", "/managers/properties")}>Os meus anúncios</DropdownMenuItem>
                   {authUser.isAdmin && (
                     <DropdownMenuItem onClick={() => router.push("/admin")}>Administração</DropdownMenuItem>
                   )}

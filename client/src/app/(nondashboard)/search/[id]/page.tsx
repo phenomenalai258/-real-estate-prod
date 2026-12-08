@@ -1,6 +1,7 @@
 "use client";
 
 import { useGetAuthUserQuery, useGetPropertyQuery } from "@/state/api";
+import { formatListingPrice, formatMoney } from "@/lib/locale";
 import Link from "next/link";
 import Loading from "@/components/Loading";
 import { useParams } from "next/navigation";
@@ -15,6 +16,7 @@ import ApplicationModal from "./ApplicationModal";
 const SingleListing = () => {
   const { id } = useParams();
   const propertyId = Number(id);
+  const [shareNotice, setShareNotice] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { data: authUser } = useGetAuthUserQuery();
   const validId = Number.isSafeInteger(propertyId) && propertyId > 0;
@@ -37,7 +39,20 @@ const SingleListing = () => {
         </div>
 
         <div className="order-1 md:order-2">
+          <p className="mb-2 font-bold">{formatListingPrice(property)}</p>
+          {property.salePrice == null && <p className="mb-3">Caução {formatMoney(property.securityDeposit)} · Taxa de candidatura {formatMoney(property.applicationFee)}</p>}
           <ContactWidget isSale={property.salePrice != null} onOpenModal={() => setIsModalOpen(true)} />
+          <button type="button" className="mt-4 underline" onClick={async () => {
+            const url = window.location.origin + "/search/" + propertyId;
+            const text = [property.name, property.location.address, formatListingPrice(property)].join(" · ");
+            try {
+              if (navigator.share) await navigator.share({title:property.name, text, url});
+              else { await navigator.clipboard.writeText(url); setShareNotice("Ligação copiada."); }
+            } catch (error) {
+              if (!(error instanceof Error && error.name === "AbortError")) setShareNotice(url);
+            }
+          }}>Partilhar imóvel</button>
+          <p role="status" className="break-all">{shareNotice}</p>
         </div>
       </div>
 

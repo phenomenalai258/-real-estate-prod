@@ -1,3 +1,4 @@
+import { formatEnumString } from "@/lib/utils";
 import { formatArea } from "@/lib/locale";
 import { formatListingPrice } from "@/lib/locale";
 import { Bath, Bed, Heart, House, Star } from "lucide-react";
@@ -73,7 +74,7 @@ const CardCompact = ({
             )}
           </div>
           <p className="text-gray-600 mb-1 text-sm">
-            {property?.location?.address}, {property?.location?.city}
+            {formatEnumString(property.propertyType)} · {property?.location?.address}, {property?.location?.city}
           </p>
           <div className="flex text-sm items-center">
             <Star className="w-3 h-3 text-yellow-400 mr-1" />

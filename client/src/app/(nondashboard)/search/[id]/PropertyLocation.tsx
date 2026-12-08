@@ -15,7 +15,7 @@ const PropertyLocation = ({ propertyId }: PropertyDetailsProps) => {
   const mapContainerRef = useRef(null);
 
   useEffect(() => {
-    if (isLoading || isError || !property || !mapboxgl.accessToken) return;
+    if (isLoading || isError || property?.location.coordinates?.latitude == null || property.location.coordinates.longitude == null || !mapboxgl.accessToken) return;
 
     const map = new mapboxgl.Map({
       container: mapContainerRef.current!,
@@ -61,7 +61,9 @@ const PropertyLocation = ({ propertyId }: PropertyDetailsProps) => {
         </div>
         <a
           href={`https://maps.google.com/?q=${encodeURIComponent(
-            property.location?.address || ""
+            property.location.coordinates?.latitude != null && property.location.coordinates.longitude != null
+              ? [property.location.coordinates.latitude, property.location.coordinates.longitude].join(",")
+              : [property.location?.address, property.location?.city, property.location?.country].filter(Boolean).join(", ")
           )}`}
           target="_blank"
           rel="noopener noreferrer"
@@ -71,10 +73,10 @@ const PropertyLocation = ({ propertyId }: PropertyDetailsProps) => {
           Obter direcções
         </a>
       </div>
-      <div
+      {mapboxgl.accessToken && property.location.coordinates?.latitude != null && <div
         className="relative mt-4 h-[300px] rounded-lg overflow-hidden"
         ref={mapContainerRef}
-      />
+      />}
     </div>
   );
 };

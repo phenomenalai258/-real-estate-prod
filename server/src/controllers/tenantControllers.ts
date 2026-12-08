@@ -94,7 +94,7 @@ export const getCurrentResidences = async (
         const coordinates: { coordinates: string }[] =
           await prisma.$queryRaw`SELECT ST_asText(coordinates) as coordinates from "Location" where id = ${property.location.id}`;
 
-        const geoJSON: any = wktToGeoJSON(coordinates[0]?.coordinates || "");
+        const geoJSON: any = coordinates[0]?.coordinates && !coordinates[0].coordinates.includes("EMPTY") ? wktToGeoJSON(coordinates[0].coordinates) : { coordinates: [null, null] };
         const longitude = geoJSON.coordinates[0];
         const latitude = geoJSON.coordinates[1];
 

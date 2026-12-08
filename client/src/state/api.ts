@@ -109,6 +109,10 @@ export const api = createApi({
       invalidatesTags: ["Administration", "Properties", "PropertyDetails", "Tenants"],
     }),
 
+    getNeighbourhoods: build.query<string[], string>({
+      query: offer => ({url: "properties/neighbourhoods", params: {offer}}),
+      providesTags: ["Properties"],
+    }),
     // property related endpoints
     getProperties: build.query<
       Property[],
@@ -405,6 +409,7 @@ export const {
   useUpdateTenantSettingsMutation,
   useUpdateManagerSettingsMutation,
   useGetPropertiesQuery,
+  useGetNeighbourhoodsQuery,
   useGetPropertyQuery,
   useGetManagedPropertyQuery,
   useUpdatePropertyMutation,

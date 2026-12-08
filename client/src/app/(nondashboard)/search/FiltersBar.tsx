@@ -8,7 +8,8 @@ import { useAppSelector } from "@/state/redux";
 import { usePathname, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
-import { locationCoordinates } from "@/lib/location";
+import { useGetNeighbourhoodsQuery } from "@/state/api";
+
 import { debounce } from "lodash";
 import { cleanParams, cn, formatEnumString, formatPriceValue } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,7 @@ const FiltersBar = () => {
     (state) => state.global.isFiltersFullOpen
   );
   const viewMode = useAppSelector((state) => state.global.viewMode);
+  const {data: bairros = []} = useGetNeighbourhoodsQuery(filters.offer || "rent");
   const [searchInput, setSearchInput] = useState(filters.location);
 
   useEffect(() => { setSearchInput(filters.location); }, [filters.location]);
@@ -81,7 +83,7 @@ const FiltersBar = () => {
 
   const handleLocationSearch = async () => {
     const location = searchInput.trim();
-    const newFilters = { ...filters, location, coordinates: await locationCoordinates(location) };
+    const newFilters = { ...filters, location, coordinates: null };
     dispatch(setFilters(newFilters));
     updateURL(newFilters);
   };
@@ -110,7 +112,8 @@ const FiltersBar = () => {
 
         {/* Search Location */}
         <div className="flex items-center">
-          <Input
+          <datalist id="search-bairros">{bairros.map(name => <option key={name} value={name} />)}</datalist>
+          <Input list="search-bairros"
             placeholder="Cidade ou bairro"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
