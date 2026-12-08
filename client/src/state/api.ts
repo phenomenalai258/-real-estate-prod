@@ -27,12 +27,12 @@ interface AdminOverview {
 
 export const api = createApi({
   baseQuery: fetchBaseQuery({
-    baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:3002",
+    baseUrl: process.env.NEXT_PUBLIC_SIGNED_PILOT === "true" ? "/api/pilot" : process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:3002",
     prepareHeaders: async (headers) => {
       const session = await fetchAuthSession().catch(() => ({ tokens: undefined }));
       const { idToken } = session.tokens ?? {};
       if (idToken) {
-        headers.set("Authorization", `Bearer ${idToken}`);
+        headers.set(process.env.NEXT_PUBLIC_SIGNED_PILOT === "true" ? "X-Socasas-Session" : "Authorization", `Bearer ${idToken}`);
       }
       return headers;
     },

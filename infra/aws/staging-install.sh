@@ -24,6 +24,21 @@ chmod 644 /etc/socasas/rds-ca.pem
 export PGHOST="$DATABASE_HOST" PGUSER=pilotmaster PGDATABASE=socasas PGSSLMODE=verify-full PGSSLROOTCERT=/etc/socasas/rds-ca.pem
 export PGPASSWORD=$(aws secretsmanager get-secret-value --secret-id "$DATABASE_SECRET" --query SecretString --output text | python3 -c 'import json,sys; print(json.load(sys.stdin)["password"])')
 test -n "$PGPASSWORD"
+# Prisma 6 reads one trust anchor. Select the RDS root that validates this instance.
+ca_dir=$(mktemp -d)
+awk -v d="$ca_dir" '/BEGIN CERTIFICATE/{n++} n{print > (d "/ca-" n ".pem")}' /etc/socasas/rds-ca.pem
+verified=false
+for ca in "$ca_dir"/*.pem; do
+  if PGSSLROOTCERT="$ca" psql -XAtqc 'SELECT 1' >/dev/null 2>&1; then
+    cp "$ca" /etc/socasas/rds-ca.pem
+    verified=true
+    break
+  fi
+done
+rm -f "$ca_dir"/*.pem
+rmdir "$ca_dir"
+"$verified" || { echo "RDS trust anchor verification failed" >&2; exit 1; }
+chmod 644 /etc/socasas/rds-ca.pem
 mkurl(){ node -e 'let e=process.env; console.log("postgresql://"+encodeURIComponent(e.PGUSER)+":"+encodeURIComponent(e.PGPASSWORD)+"@"+e.PGHOST+":5432/socasas?schema=public&sslmode=require&sslaccept=strict&sslcert=/etc/socasas/rds-ca.pem")'; }
 DATABASE_URL="$(mkurl)" node node_modules/prisma/build/index.js migrate deploy >/dev/null
 if [ ! -s /etc/socasas/runtime-password ]; then openssl rand -hex 32 > /etc/socasas/runtime-password; fi

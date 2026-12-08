@@ -9,6 +9,7 @@ if (imageBase && (imageBase.protocol !== "https:" || imageBase.username || image
 
 const nextConfig: NextConfig = {
   images: {
+    unoptimized: process.env.NEXT_PUBLIC_SIGNED_PILOT === "true",
     remotePatterns: [
       ...(imageBase ? [{ protocol: "https" as const, hostname: imageBase.hostname, port: imageBase.port, pathname: "/properties/**", search: "" }] : []),
       {
