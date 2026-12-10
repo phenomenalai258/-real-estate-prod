@@ -101,8 +101,13 @@ const NewProperty = () => {
       setPreview(null);
       form.reset();
       router.replace("/managers/properties");
-    } catch {
-      form.setError("root", { message: "Não foi possível publicar. Verifique os dados e tente novamente." });
+    } catch (error) {
+      const fallback = "Não foi possível publicar. Verifique os dados e tente novamente.";
+      const response = error as { status?: number; data?: { message?: string } };
+      const message = response.status === 413
+        ? "As fotografias ultrapassam o tamanho máximo de envio. Reduza o tamanho das imagens."
+        : response.data?.message || fallback;
+      form.setError("root", { message });
     }
   };
 
