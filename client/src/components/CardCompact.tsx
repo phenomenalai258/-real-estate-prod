@@ -18,7 +18,7 @@ const CardCompact = ({
   );
 
   return (
-    <div className="bg-white rounded-xl overflow-hidden shadow-lg w-full flex h-40 mb-5">
+    <div className="bg-white rounded-xl overflow-hidden border w-full flex min-h-44 mb-5">
       <div className="relative w-1/3">
         <Image
           src={imgSrc}
@@ -44,7 +44,7 @@ const CardCompact = ({
       <div className="w-2/3 p-4 flex flex-col justify-between">
         <div>
           <div className="flex justify-between items-start">
-            <h2 className="text-xl font-bold mb-1">
+            <h2 className="text-base sm:text-xl font-bold mb-1">
               {propertyLink ? (
                 <Link
                   href={propertyLink}
@@ -86,8 +86,8 @@ const CardCompact = ({
             </span>
           </div>
         </div>
-        <div className="flex justify-between items-center text-sm">
-          <div className="flex gap-2 text-gray-600">
+        <div className="flex justify-between flex-wrap gap-2 items-center text-sm">
+          <div className="flex flex-wrap gap-2 text-gray-600">
             <span className="flex items-center">
               <Bed className="w-4 h-4 mr-1" />
               {property.beds}

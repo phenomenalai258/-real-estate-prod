@@ -55,15 +55,15 @@ const Listings = () => {
 
   return (
     <div className="w-full">
-      <h3 className="text-sm px-4 font-bold">
+      <h3 className="text-xl mb-5 font-bold">
         {properties.length}{" "}
         <span className="text-gray-700 font-normal">
-          imóveis em {filters.location}
+          {properties.length === 1 ? "imóvel" : "imóveis"} {filters.location && "em " + filters.location}
         </span>
       </h3>
       {properties.length === 0 && <p className="px-4 py-6">Nenhum imóvel corresponde a esta pesquisa.</p>}
       <div className="flex">
-        <div className="p-4 w-full">
+        <div className={viewMode === "grid" ? "sc-grid w-full" : "w-full"}>
           {properties?.map((property) =>
             viewMode === "grid" ? (
               <Card

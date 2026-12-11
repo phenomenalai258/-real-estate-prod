@@ -61,3 +61,9 @@ Cada conta pode mudar de actividade, incluindo contas antigas. Os pedidos e anú
 - [ ] Confirmar recepção do código de recuperação numa caixa de teste e alteração da palavra-passe.
 - [ ] Repor uma cópia RDS em ambiente isolado e comparar anúncios, pedidos e histórico. A AWS indica recuperação disponível e retenção de um dia. O restauro local anterior continua registado.
 - [ ] Confirmar retirada dos dois anúncios fictícios antes da abertura. Rever domínio, suporte e autorização de publicação.
+
+## Design para computador e telemóvel
+- [x] Pesquisa na capa, colecções de venda e arrendamento, cartões, filtros e galeria. Navegação e estilos partilhados revistos.
+- [x] Compilação local, TypeScript, ESLint e sete testes dos formulários. Revisão visual da capa e filtros a 390 e 1440 px no navegador integrado, sem API local.
+- [ ] Validar no ambiente privado com os anúncios e a conta activa. Testes de navegador configurados para 320, 390, 768, 1024 e 1440 px no GitHub. O Windows bloqueou o arranque local do Playwright.
+- [ ] Substituir capas de baixa resolução e retirar os dez anúncios de demonstração antes do lançamento, com autorização.

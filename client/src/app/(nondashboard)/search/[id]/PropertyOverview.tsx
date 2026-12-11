@@ -46,24 +46,24 @@ const PropertyOverview = ({ propertyId }: PropertyOverviewProps) => {
 
       {/* Details */}
       <div className="border border-primary-200 rounded-xl p-6 mb-6">
-        <div className="flex justify-between items-center gap-4 px-5">
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
           <div>
             <div className="text-sm text-gray-500">{property.salePrice != null ? "Preço total de venda" : "Renda mensal"}</div>
             <div className="font-semibold">
               {formatListingPrice(property)}
             </div>
           </div>
-          <div className="border-l border-gray-300 h-10"></div>
+          <div className="hidden"></div>
           <div>
             <div className="text-sm text-gray-500">Quartos</div>
             <div className="font-semibold">{property.beds}</div>
           </div>
-          <div className="border-l border-gray-300 h-10"></div>
+          <div className="hidden"></div>
           <div>
             <div className="text-sm text-gray-500">Casas de banho</div>
             <div className="font-semibold">{property.baths}</div>
           </div>
-          <div className="border-l border-gray-300 h-10"></div>
+          <div className="hidden"></div>
           <div>
             <div className="text-sm text-gray-500">Área (m²)</div>
             <div className="font-semibold">

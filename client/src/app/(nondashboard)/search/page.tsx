@@ -42,24 +42,24 @@ const SearchPage = () => {
 
   return (
     <div
-      className="w-full mx-auto px-5 flex flex-col"
+      className="sc-results w-full mx-auto flex flex-col"
       style={{
-        height: `calc(100vh - ${NAVBAR_HEIGHT}px)`,
+        height: `calc(100dvh - ${NAVBAR_HEIGHT}px)`,
       }}
     >
       <FiltersBar />
-      <div className="flex justify-between flex-1 overflow-hidden gap-3 mb-5">
+      <div className="sc-panels flex flex-1 overflow-hidden mb-5">
         <div
           className={`h-full overflow-auto transition-all duration-300 ease-in-out ${
             isFiltersFullOpen
-              ? "w-3/12 opacity-100 visible"
-              : "w-0 opacity-0 invisible"
+              ? "sc-filters shrink-0"
+              : "hidden"
           }`}
         >
           <FiltersFull />
         </div>
         <Map />
-        <div className="grow md:basis-4/12 overflow-y-auto">
+        <div className="grow min-w-0 md:basis-4/12 overflow-y-auto">
           <Listings />
         </div>
       </div>

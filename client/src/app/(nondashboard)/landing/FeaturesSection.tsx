@@ -1,7 +1,7 @@
 import Link from "next/link";
 export default function FeaturesSection() {
-  return <section className="max-w-6xl mx-auto py-20 px-6">
-    <h2 className="text-3xl font-bold mb-10">Como encontrar o seu imóvel</h2>
+  return <section className="sc-guide">
+    <h2 className="text-3xl font-bold mb-10">Da pesquisa à visita</h2>
     <div className="grid md:grid-cols-3 gap-10">
       <div><p className="text-secondary-600 font-bold">01</p><h3 className="text-xl font-semibold my-3">Encontre um imóvel</h3><p>Pesquise por localização, preço, quartos e área em metros quadrados.</p></div>
       <div><p className="text-secondary-600 font-bold">02</p><h3 className="text-xl font-semibold my-3">Contacte o proprietário</h3><p>Apresente-se ao proprietário e deixe os seus contactos para combinar uma visita.</p></div>

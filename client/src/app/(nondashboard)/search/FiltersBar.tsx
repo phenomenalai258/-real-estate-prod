@@ -89,7 +89,7 @@ const FiltersBar = () => {
   };
 
   return (
-    <div className="flex flex-wrap justify-between items-center w-full py-5">
+    <div className="sc-tools">
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-4 p-2">
         <select aria-label="Modalidade" className="rounded-xl border border-primary-400 px-3 py-2"
@@ -104,17 +104,17 @@ const FiltersBar = () => {
             "gap-2 rounded-xl border-primary-400 hover:bg-primary-500 hover:text-primary-100",
             isFiltersFullOpen && "bg-primary-700 text-primary-100"
           )}
-          onClick={() => dispatch(toggleFiltersFullOpen())}
+          aria-expanded={isFiltersFullOpen} onClick={() => dispatch(toggleFiltersFullOpen())}
         >
           <Filter className="w-4 h-4" />
-          <span>Todos os filtros</span>
+          <span>{isFiltersFullOpen ? "Fechar filtros" : "Todos os filtros"}</span>
         </Button>
 
         {/* Search Location */}
         <div className="flex items-center">
           <datalist id="search-bairros">{bairros.map(name => <option key={name} value={name} />)}</datalist>
           <Input list="search-bairros"
-            placeholder="Cidade ou bairro"
+            aria-label="Cidade ou bairro" onKeyDown={e => { if (e.key === "Enter") handleLocationSearch() }} placeholder="Cidade ou bairro"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             className="w-40 rounded-l-xl rounded-r-none border-primary-400 border-r-0"

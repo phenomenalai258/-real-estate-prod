@@ -41,11 +41,11 @@ const Navbar = () => {
 
   return (
     <div
-      className="fixed top-0 left-0 w-full z-50 shadow-xl"
+      className="fixed top-0 left-0 w-full z-50 sc-nav"
       style={{ height: `${NAVBAR_HEIGHT}px` }}
     >
       <div className="flex justify-between items-center w-full py-3 px-3 md:px-8 bg-primary-700 text-white">
-        <div className="flex items-center gap-4 md:gap-6">
+        <div className="flex items-center gap-1 md:gap-4">
           {isDashboardPage && (
             <div className="md:hidden">
               <SidebarTrigger />
@@ -59,11 +59,8 @@ const Navbar = () => {
             <div className="flex items-center gap-3">
 
               <Image src="/socasas-logo.jpg" alt="SÓ CASAS" width={48} height={48} className="rounded-full" />
-              <div className="hidden sm:block text-xl font-bold">
-                socasas
-                <span className="text-secondary-500 font-light hover:!text-primary-300">
-
-                </span>
+              <div className="hidden sm:block text-2xl font-bold tracking-tight">
+                Só Casas
               </div>
             </div>
           </Link>
@@ -97,9 +94,10 @@ const Navbar = () => {
           )}
         </div>
         {!isDashboardPage && (
-          <p className="text-primary-200 hidden md:block">
-            Venda e arrendamento em Moçambique
-          </p>
+          <nav className="hidden lg:flex gap-8 font-semibold">
+            <Link href="/search?offer=rent">Arrendar</Link>
+            <Link href="/search?offer=sale">Comprar</Link>
+          </nav>
         )}
         <div className="flex items-center gap-2 md:gap-5">
           {authUser ? (
@@ -107,7 +105,7 @@ const Navbar = () => {
               <Button size="sm" variant="secondary" onClick={() => switchMode(authUser.userRole === "manager" ? "tenant" : "manager")}>
                 {authUser.userRole === "manager" ? "Procurar imóvel" : "Publicar imóvel"}
               </Button>
-              <button className="text-sm underline" onClick={() => switchMode("tenant", "/tenants/favorites")}>Favoritos</button>
+              <button className="hidden md:block text-sm underline" onClick={() => switchMode("tenant", "/tenants/favorites")}>Favoritos</button>
               <DropdownMenu>
                 <DropdownMenuTrigger aria-label="Menu da conta" className="flex items-center gap-2 focus:outline-none">
                   <Avatar>
@@ -116,7 +114,7 @@ const Navbar = () => {
                       {authUser.userRole?.[0].toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
-                  <p className="text-primary-200 hidden md:block">
+                  <p className="text-primary-700 hidden xl:block max-w-32 truncate">
                     {authUser.userInfo?.name}
                   </p>
                 </DropdownMenuTrigger>
@@ -162,22 +160,8 @@ const Navbar = () => {
             </>
           ) : (
             <>
-              <Link href="/signin">
-                <Button
-                  variant="outline"
-                  className="text-white border-white bg-transparent hover:bg-white hover:text-primary-700 rounded-lg"
-                >
-                  Entrar
-                </Button>
-              </Link>
-              <Link href="/signup">
-                <Button
-                  variant="secondary"
-                  className="text-white bg-secondary-600 hover:bg-white hover:text-primary-700 rounded-lg"
-                >
-                  Criar conta
-                </Button>
-              </Link>
+              <Link className="sc-login" href="/signin">Entrar</Link>
+              <Link className="sc-register" href="/signup">Criar conta</Link>
             </>
           )}
         </div>
