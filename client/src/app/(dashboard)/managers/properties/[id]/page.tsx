@@ -4,6 +4,7 @@ import { formatMoney } from "@/lib/locale";
 import Header from "@/components/Header";
 import Loading from "@/components/Loading";
 import PropertyEditor from "@/components/PropertyEditor";
+import PropertyPhotos from "@/components/PropertyPhotos";
 import { useGetManagedPropertyQuery, useGetPropertyLeasesQuery } from "@/state/api";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -22,6 +23,7 @@ export default function ManageProperty() {
     <Link href="/managers/properties" className="inline-block underline">Voltar aos meus imóveis</Link>
     <Header title={property.name} subtitle="Gerir o seu anúncio" />
     <PropertyEditor key={property.id} property={property} />
+    <PropertyPhotos key={"photos-" + property.id} id={property.id} photoUrls={property.photoUrls} />
     <section className="bg-white rounded-xl p-6 space-y-4">
       {property.salePrice != null ? <>
         <h2 className="text-xl font-semibold">Contactos de compra</h2>

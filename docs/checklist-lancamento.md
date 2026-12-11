@@ -65,8 +65,12 @@ Cada conta pode mudar de actividade, incluindo contas antigas. Os pedidos e anú
 ## Design para computador e telemóvel
 - [x] Pesquisa na capa, colecções de venda e arrendamento, cartões, filtros e galeria. Navegação e estilos partilhados revistos.
 - [x] Compilação local, TypeScript, ESLint e sete testes dos formulários. Revisão visual da capa e filtros a 390 e 1440 px no navegador integrado, sem API local.
-- [ ] Validar no ambiente privado com os anúncios e a conta activa. Testes de navegador configurados para 320, 390, 768, 1024 e 1440 px no GitHub. O Windows bloqueou o arranque local do Playwright.
+- [x] Validado no ambiente privado com os anúncios e a conta activa. Testes de navegador configurados para 320, 390, 768, 1024 e 1440 px no GitHub. O Windows bloqueou o arranque local do Playwright.
 - [ ] Substituir capas de baixa resolução e retirar os dez anúncios de demonstração antes do lançamento, com autorização.
 - [x] GitHub Actions 48724345217 passou nas três áreas. O navegador testou venda, arrendamento e as cinco larguras com dados simulados.
 - [x] Ajustados registo, painel, favoritos, publicação, candidaturas e administração. TypeScript e ESLint locais sem erros.
 - [x] GitHub Actions 48724684519 passou. Na AWS, a página inicial apresentou oito capas, verificadas a 390 e 1440 px após percorrer a página. Corrigidos o tamanho dos títulos dos cartões, a inicial da conta e a ordem dos destaques.
+- [x] Versão e9fafde validada no GitHub Actions 48725110850 e na AWS. Oito destaques carregados, dez anúncios publicados no painel, mudança de perfil e filtros a 320 px. Próximo passo: validar os formulários completos em dispositivo físico e substituir as capas de 160 px.
+- [ ] Substituir as capas sem recriar os anúncios. Fotografias de Maputo seleccionadas e créditos registados em outputs/fotos-maputo-hd. O painel actual não aceita alterações às fotografias de imóveis publicados.
+- [x] Implementada a troca de capa e das restantes fotografias no anúncio existente. Verificados os limites de ficheiro, a titularidade e edições concorrentes. Dez capas ilustrativas de Maputo preparadas.
+- [ ] Instalar no servidor privado e guardar as dez capas com créditos nas descrições, após renovar a sessão AWS. Confirmar os mesmos dez anúncios publicados.

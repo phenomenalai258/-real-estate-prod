@@ -18,9 +18,9 @@ const Card = ({
   isPetsAllowed: boolean; isParkingIncluded: boolean; propertyType: string;
   averageRating?: number | null; numberOfReviews?: number;
 }}) => {
-  const [imgSrc, setImgSrc] = useState(
-    property.photoUrls?.[0] || "/placeholder.jpg"
-  );
+  const originalImage = property.photoUrls?.[0] || "/placeholder.jpg";
+  const [failedImage, setFailedImage] = useState<string>();
+  const imgSrc = failedImage === originalImage ? "/placeholder.jpg" : originalImage;
 
   return (
     <div className="sc-card">
@@ -32,7 +32,7 @@ const Card = ({
             fill
             className="object-cover"
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            onError={() => setImgSrc("/placeholder.jpg")}
+            onError={() => setFailedImage(originalImage)}
           />
         </div>
         <div className="absolute bottom-3 left-3 right-3 flex flex-wrap gap-1">

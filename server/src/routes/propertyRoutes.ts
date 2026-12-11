@@ -7,6 +7,7 @@ import {
   createProperty,
   getManagedProperty,
   updateProperty,
+  replacePropertyPhoto,
 } from "../controllers/propertyControllers";
 import multer from "multer";
 import { authMiddleware } from "../middleware/authMiddleware";
@@ -25,6 +26,7 @@ import { getLeases } from "../controllers/leaseControllers";
 const router = express.Router();
 router.get("/:id/manage", authMiddleware(["manager"]), getManagedProperty);
 router.patch("/:id", authMiddleware(["manager"]), updateProperty);
+router.patch("/:id/photo", authMiddleware(["manager"]), writeLimit(30), upload.single("photo"), replacePropertyPhoto);
 router.get("/:propertyId/leases", authMiddleware(["manager", "tenant"]), getLeases);
 
 router.get("/", getProperties);

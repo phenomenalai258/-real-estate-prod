@@ -4,7 +4,7 @@ const {prisma}=require('../src/lib/prisma');
 const {updateProperty,getProperty,getManagedProperty,getProperties}=require('../src/controllers/propertyControllers');
 const {createApplication}=require('../src/controllers/applicationControllers');
 const restores=[];
-function stub(obj,key,fn){const old=obj[key];obj[key]=fn;restores.push(()=>obj[key]=old)}
+function stub(obj,key,fn){const old=obj[key];obj[key]=fn;restores.push(()=>old === undefined ? delete obj[key] : obj[key]=old)}
 afterEach(()=>{while(restores.length)restores.pop()()});
 function response(){return {statusCode:200,status(n){this.statusCode=n;return this},json(body){this.body=body;return this}}}
 function request(body,user='owner'){return {params:{id:'4'},user:{id:user},body}}
@@ -56,4 +56,46 @@ test('withdrawn and missing listings reject new applications',async()=>{
   stub(prisma,'$transaction',async fn=>fn({property:{findUnique:async()=>property},application:{findFirst:()=>assert.fail('must stop'),create:()=>assert.fail('must not create')}}));
   const res=response();await createApplication(request({propertyId:4,name:'Ana',email:'ana@example.com',phoneNumber:'841234567'}),res);assert.equal(res.statusCode,404);
  }
+});
+
+test("photo replacement checks ownership, keeps the listing and preserves other photos", async () => {
+  const { replacePropertyPhoto } = require("../src/controllers/propertyControllers");
+  const { Upload } = require("@aws-sdk/lib-storage");
+  const previous = ["https://images.example/properties/old-cover", "https://images.example/properties/second"];
+  stub(process.env, "S3_BUCKET_NAME", "socasas-test");
+  stub(process.env, "AWS_REGION", "eu-north-1");
+  stub(process.env, "S3_PUBLIC_BASE_URL", "https://images.example");
+  const file = { mimetype: "image/jpeg", buffer: Buffer.from([255, 216, 255, 224]) };
+  let writes = 0;
+  let uploads = 0;
+  stub(Upload.prototype, "done", async () => { uploads++; });
+  stub(prisma.property, "findFirst", async ({ where }) =>
+    where.managerCognitoId === "owner" ? { photoUrls: previous } : null
+  );
+  stub(prisma.property, "updateMany", async ({ where, data }) => {
+    writes++;
+    assert.deepEqual(where, { id: 4, managerCognitoId: "owner", photoUrls: { equals: previous } });
+    assert.deepEqual(Object.keys(data), ["photoUrls"]);
+    assert.match(data.photoUrls[0], /^https:\/\/images\.example\/properties\/[0-9a-f-]+$/);
+    assert.equal(data.photoUrls[1], previous[1]);
+    return { count: 1 };
+  });
+  const body = { index: "0", previous: previous[0] };
+  for (const [candidate, expected] of [
+    [{ ...request(body, "outsider"), file }, 404],
+    [{ ...request({ ...body, previous: "stale" }), file }, 409],
+    [{ ...request({ ...body, index: "2" }), file }, 400],
+    [{ ...request(body), file: { ...file, buffer: Buffer.from("text") } }, 400],
+  ]) {
+    const res = response();
+    await replacePropertyPhoto(candidate, res);
+    assert.equal(res.statusCode, expected);
+  }
+  assert.equal(uploads, 0);
+  const saved = response();
+  await replacePropertyPhoto({ ...request(body), file }, saved);
+  assert.equal(saved.statusCode, 200);
+  assert.equal(saved.body.id, 4);
+  assert.equal(writes, 1);
+  assert.equal(uploads, 1);
 });

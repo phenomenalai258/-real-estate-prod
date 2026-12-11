@@ -8,9 +8,9 @@ const ApplicationCard = ({
   userType,
   children,
 }: ApplicationCardProps) => {
-  const [imgSrc, setImgSrc] = useState(
-    application.property.photoUrls?.[0] || "/placeholder.jpg"
-  );
+  const originalImage = application.property.photoUrls?.[0] || "/placeholder.jpg";
+  const [failedImage, setFailedImage] = useState<string>();
+  const imgSrc = failedImage === originalImage ? "/placeholder.jpg" : originalImage;
 
   const statusColor =
     application.status === "Approved"
@@ -34,7 +34,7 @@ const ApplicationCard = ({
             height={150}
             className="rounded-xl object-cover w-full xl:w-[200px] h-[150px]"
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            onError={() => setImgSrc("/placeholder.jpg")}
+            onError={() => setFailedImage(originalImage)}
           />
           <div className="flex flex-col justify-between">
             <div>

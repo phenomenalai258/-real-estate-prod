@@ -13,9 +13,9 @@ const CardCompact = ({
   showFavoriteButton = true,
   propertyLink,
 }: CardCompactProps) => {
-  const [imgSrc, setImgSrc] = useState(
-    property.photoUrls?.[0] || "/placeholder.jpg"
-  );
+  const originalImage = property.photoUrls?.[0] || "/placeholder.jpg";
+  const [failedImage, setFailedImage] = useState<string>();
+  const imgSrc = failedImage === originalImage ? "/placeholder.jpg" : originalImage;
 
   return (
     <div className="bg-white rounded-xl overflow-hidden border w-full flex min-h-44 mb-5">
@@ -26,7 +26,7 @@ const CardCompact = ({
           fill
           className="object-cover"
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          onError={() => setImgSrc("/placeholder.jpg")}
+          onError={() => setFailedImage(originalImage)}
         />
         <div className="absolute bottom-2 left-2 flex gap-1 flex-col">
           {property.isPetsAllowed && (

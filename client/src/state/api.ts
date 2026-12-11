@@ -175,6 +175,13 @@ export const api = createApi({
       ] : [],
     }),
 
+    replacePropertyPhoto: build.mutation<{ id: number; photoUrls: string[] }, { id: number; photo: FormData }>({
+      query: ({ id, photo }) => ({ url: `properties/${id}/photo`, method: "PATCH", body: photo }),
+      invalidatesTags: (result, _error, { id }) => result ? [
+        { type: "PropertyDetails", id }, { type: "Properties", id: "LIST" }, "Applications",
+      ] : [],
+    }),
+
     getTenant: build.query<Tenant, string>({
       query: (cognitoId) => `tenants/${cognitoId}`,
       providesTags: (result) => [{ type: "Tenants", id: result?.id }],
@@ -413,6 +420,7 @@ export const {
   useGetPropertyQuery,
   useGetManagedPropertyQuery,
   useUpdatePropertyMutation,
+  useReplacePropertyPhotoMutation,
   useGetCurrentResidencesQuery,
   useGetManagerPropertiesQuery,
   useCreatePropertyMutation,
