@@ -270,7 +270,7 @@ body { font: 1rem/1.5 "Segoe UI",system-ui,sans-serif; color:#102e4b }
 .sc-hero:before { content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#041c32aa,transparent 84%),linear-gradient(0deg,#041c3255,transparent 65%) }
 .sc-intro { position:relative; z-index:2; color:white; width:100%;padding:clamp(32px,5vw,88px) }
 .sc-intro>p {font-size:13px;font-weight:650;letter-spacing:.16em;text-transform:uppercase}
-.sc-intro h1,.sc-collection h2,.sc-guide h2,.sc-owner h2 { font-family:Georgia,serif;font-weight:400;letter-spacing:-.045em;line-height:1.07;font-size:clamp(32px,3.3vw,54px) }
+.sc-intro h1,.sc-collection>div:first-child>h2,.sc-guide h2,.sc-owner h2 { font-family:Georgia,serif;font-weight:400;letter-spacing:-.045em;line-height:1.07;font-size:clamp(32px,3.3vw,54px) }
 .sc-intro h1 {font-size:clamp(74px,7.5vw,124px);margin:15px 0 44px;line-height:.96}
 .sc-find {display:grid;grid-template-columns:1fr 1.6fr 1.2fr auto;background:white;color:#102e4b;
   padding:10px;max-width:890px;border-radius:24px;align-items:center;box-shadow:0 10px 42px #081f3524}
@@ -353,3 +353,9 @@ body { font: 1rem/1.5 "Segoe UI",system-ui,sans-serif; color:#102e4b }
   .sc-auth {grid-template-columns:44% 56%}
   .sc-auth:before {content:"";background:center/cover url(/landing-call-to-action.jpg);height:100%;min-height:100svh}
 }
+
+.sc-collection .sc-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1199px){.sc-collection .sc-grid {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.sc-collection .sc-grid {grid-template-columns:1fr}}
+.sc-nav [aria-label="Menu da conta"] {min-height:44px}
+.sc-nav [aria-label="Menu da conta"]>span {color:white;background:#102e4b}

@@ -13,7 +13,7 @@ function Collection({ offer }: { offer: "sale" | "rent" }) {
       <Link className="sc-more" href={"/search?offer="+offer+"&location=Maputo"}>Ver todos <ArrowUpRight size={18}/></Link>
     </div>
     {isLoading ? <p role="status">A procurar imóveis…</p> : isError ? <p>Não foi possível carregar os anúncios.</p> :
-      data?.length ? <div className="sc-grid">{data.slice(0,4).map(property =>
+      data?.length ? <div className="sc-grid">{[...data].sort((a,b) => b.id - a.id).slice(0,4).map(property =>
         <Card key={property.id} property={property} propertyLink={"/search/"+property.id}
           isFavorite={false} onFavoriteToggle={() => {}} showFavoriteButton={false}/>
       )}</div> : <p>Sem anúncios nesta modalidade em Maputo.</p>}

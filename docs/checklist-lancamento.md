@@ -69,3 +69,4 @@ Cada conta pode mudar de actividade, incluindo contas antigas. Os pedidos e anú
 - [ ] Substituir capas de baixa resolução e retirar os dez anúncios de demonstração antes do lançamento, com autorização.
 - [x] GitHub Actions 48724345217 passou nas três áreas. O navegador testou venda, arrendamento e as cinco larguras com dados simulados.
 - [x] Ajustados registo, painel, favoritos, publicação, candidaturas e administração. TypeScript e ESLint locais sem erros.
+- [x] GitHub Actions 48724684519 passou. Na AWS, a página inicial apresentou oito capas, verificadas a 390 e 1440 px após percorrer a página. Corrigidos o tamanho dos títulos dos cartões, a inicial da conta e a ordem dos destaques.

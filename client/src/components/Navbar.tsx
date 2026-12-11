@@ -110,8 +110,8 @@ const Navbar = () => {
                 <DropdownMenuTrigger aria-label="Menu da conta" className="flex items-center gap-2 focus:outline-none">
                   <Avatar>
                     <AvatarImage src={authUser.userInfo?.image} />
-                    <AvatarFallback className="bg-primary-600">
-                      {authUser.userRole?.[0].toUpperCase()}
+                    <AvatarFallback className="bg-primary-700 text-white">
+                      {(authUser.userInfo?.name?.[0] || authUser.userRole?.[0])?.toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
                   <p className="text-primary-700 hidden xl:block max-w-32 truncate">
