@@ -15,7 +15,7 @@ const PropertyLocation = ({ propertyId }: PropertyDetailsProps) => {
   const mapContainerRef = useRef(null);
 
   useEffect(() => {
-    if (isLoading || isError || !property || !mapboxgl.accessToken) return;
+    if (isLoading || isError || property?.location.coordinates?.latitude == null || property.location.coordinates.longitude == null || !mapboxgl.accessToken) return;
 
     const map = new mapboxgl.Map({
       container: mapContainerRef.current!,
@@ -43,7 +43,7 @@ const PropertyLocation = ({ propertyId }: PropertyDetailsProps) => {
 
   if (isLoading) return <>A carregar…</>;
   if (isError || !property) {
-    return <>Property not Found</>;
+    return <>Imóvel indisponível</>;
   }
 
   return (
@@ -56,12 +56,14 @@ const PropertyLocation = ({ propertyId }: PropertyDetailsProps) => {
           <MapPin className="w-4 h-4 mr-1 text-gray-700" />
           Endereço:
           <span className="ml-2 font-semibold text-gray-700">
-            {property.location?.address || "Address not available"}
+            {property.location?.address || "Endereço indisponível"}
           </span>
         </div>
         <a
           href={`https://maps.google.com/?q=${encodeURIComponent(
-            property.location?.address || ""
+            property.location.coordinates?.latitude != null && property.location.coordinates.longitude != null
+              ? [property.location.coordinates.latitude, property.location.coordinates.longitude].join(",")
+              : [property.location?.address, property.location?.city, property.location?.country].filter(Boolean).join(", ")
           )}`}
           target="_blank"
           rel="noopener noreferrer"
@@ -71,10 +73,10 @@ const PropertyLocation = ({ propertyId }: PropertyDetailsProps) => {
           Obter direcções
         </a>
       </div>
-      <div
+      {mapboxgl.accessToken && property.location.coordinates?.latitude != null && <div
         className="relative mt-4 h-[300px] rounded-lg overflow-hidden"
         ref={mapContainerRef}
-      />
+      />}
     </div>
   );
 };

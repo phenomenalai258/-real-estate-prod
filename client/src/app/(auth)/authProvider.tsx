@@ -7,6 +7,13 @@ import { Amplify } from "aws-amplify";
 import { I18n } from "aws-amplify/utils";
 import { translations } from "@aws-amplify/ui-react";
 I18n.putVocabularies(translations);
+I18n.putVocabulariesForLanguage("pt", {
+  "Password must have at least 12 characters": "Use pelo menos 12 caracteres.",
+  "Password must have lower case letters": "Inclua uma letra minúscula.",
+  "Password must have upper case letters": "Inclua uma letra maiúscula.",
+  "Password must have numbers": "Inclua um número.",
+  "Password must have special characters": "Inclua um símbolo, por exemplo ! ou @.",
+});
 I18n.setLanguage("pt");
 import {
   Authenticator,
@@ -24,6 +31,7 @@ const authConfigured = Boolean(process.env.NEXT_PUBLIC_AWS_COGNITO_USER_POOL_ID 
 if (authConfigured) Amplify.configure({
   Auth: {
     Cognito: {
+      passwordFormat: {minLength: 12, requireLowercase: true, requireUppercase: true, requireNumbers: true, requireSpecialCharacters: true},
       userPoolId: process.env.NEXT_PUBLIC_AWS_COGNITO_USER_POOL_ID!,
       userPoolClientId:
         process.env.NEXT_PUBLIC_AWS_COGNITO_USER_POOL_CLIENT_ID!,
@@ -34,16 +42,13 @@ if (authConfigured) Amplify.configure({
 const components = {
   Header() {
     return (
-      <View className="mt-4 mb-7">
-        <Image src="/socasas-logo.jpg" alt="SÓ CASAS" width={72} height={72} className="mx-auto rounded-full" />
+      <View className="text-center mb-6"><Link href="/" aria-label="Voltar ao Só Casas">
+        <Image src="/socasas-logo.jpg" alt="SÓ CASAS" width={72} height={72} className="mx-auto rounded-2xl mb-3" /></Link>
         <Heading level={3} className="!text-2xl !font-bold">
-          socasas
-          <span className="text-secondary-500 font-light hover:!text-primary-300">
-
-          </span>
+          Só Casas
         </Heading>
         <p className="text-muted-foreground mt-2">
-          <span className="font-bold">Bem-vindo!</span> Inicie sessão para continuar
+          Uma conta para procurar e publicar imóveis.
         </p>
       </View>
     );
@@ -72,16 +77,17 @@ const components = {
 
       return (
         <>
+          <p className="text-sm">Use pelo menos 12 caracteres na palavra-passe, incluindo maiúscula, minúscula, número e símbolo.</p>
           <Authenticator.SignUp.FormFields />
           <RadioGroupField
-            legend="Como pretende usar a socasas?"
+            legend="Por onde quer começar? Pode mudar depois com a mesma conta."
             name="custom:role"
             errorMessage={validationErrors?.["custom:role"]}
             hasError={!!validationErrors?.["custom:role"]}
             isRequired
           >
             <Radio value="tenant">Procuro um imóvel</Radio>
-            <Radio value="manager">Sou proprietário ou gestor</Radio>
+            <Radio value="manager">Quero publicar um imóvel</Radio>
           </RadioGroupField>
         </>
       );
@@ -154,7 +160,7 @@ const Auth = ({ children }: { children: React.ReactNode }) => {
 
   const isAuthPage = pathname.match(/^\/(signin|signup)$/);
   const isDashboardPage =
-    pathname.startsWith("/manager") || pathname.startsWith("/tenants");
+    pathname === "/admin" || pathname.startsWith("/manager") || pathname.startsWith("/tenants");
 
   // Redirect authenticated users away from auth pages
   useEffect(() => {
@@ -171,7 +177,7 @@ const Auth = ({ children }: { children: React.ReactNode }) => {
   if (!authConfigured) return <div className="mx-auto max-w-xl p-10"><h1 className="text-2xl font-bold">Contas ainda indisponíveis</h1><p className="mt-4">O registo e o início de sessão estarão disponíveis quando o serviço de contas estiver configurado.</p><Link className="inline-block mt-6 underline" href="/">Voltar à página inicial</Link></div>;
 
   return (
-    <div className="h-full">
+    <div className={isAuthPage ? "sc-auth" : "h-full"}>
       <Authenticator
         initialState={pathname.includes("signup") ? "signUp" : "signIn"}
         components={components}

@@ -26,11 +26,11 @@ const Properties = () => {
         title="Os meus imóveis"
         subtitle="Consulte, edite e retire os seus anúncios"
       />
-      <Link href="/managers/newproperty" className="inline-block mb-6 underline">Publicar um imóvel</Link>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <Link href="/managers/newproperty" className="sc-register mb-7">Publicar um imóvel</Link>
+      <div className="sc-grid">
         {managerProperties?.map((property) => (
-          <div key={property.id} className="space-y-2">
-          <p className="text-sm font-medium">{property.isPublished ? "Publicado" : "Retirado da pesquisa"}</p>
+          <div key={property.id} className="space-y-3 rounded-2xl bg-white p-4 border">
+          <p className="text-sm font-semibold text-secondary-700">{property.isSuspended ? "Suspenso pela administração" : property.isPublished ? "Publicado" : "Retirado da pesquisa"}</p>
           <Card
             property={property}
             isFavorite={false}
@@ -38,7 +38,7 @@ const Properties = () => {
             showFavoriteButton={false}
             propertyLink={`/managers/properties/${property.id}`}
           />
-          <Link className="inline-block underline" href={`/managers/properties/${property.id}`}>Gerir anúncio</Link>
+          <Link className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4" href={`/managers/properties/${property.id}`}>Gerir anúncio</Link>
           </div>
         ))}
       </div>

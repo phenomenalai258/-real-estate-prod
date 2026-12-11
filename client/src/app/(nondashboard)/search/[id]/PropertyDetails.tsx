@@ -15,7 +15,7 @@ const PropertyDetails = ({ propertyId }: PropertyDetailsProps) => {
 
   if (isLoading) return <>A carregar…</>;
   if (isError || !property) {
-    return <>Property not Found</>;
+    return <>Imóvel indisponível</>;
   }
 
   return (

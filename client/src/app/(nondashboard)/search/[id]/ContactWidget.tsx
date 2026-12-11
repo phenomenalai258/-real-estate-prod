@@ -16,7 +16,7 @@ const ContactWidget = ({ onOpenModal, isSale }: ContactWidgetProps) => {
   };
 
   return (
-    <div className="bg-white border border-primary-200 rounded-2xl p-7 h-fit min-w-[300px]">
+    <div className="mt-4 min-w-0">
       <h2 className="text-lg font-semibold mb-3">Tem interesse neste imóvel?</h2>
       <p className="text-sm text-primary-600 mb-4">{isSale ? "Peça informações ou uma visita ao proprietário." : "Envie uma candidatura com os seus contactos e uma mensagem para o proprietário."}</p>
       <Button

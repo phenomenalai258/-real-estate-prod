@@ -13,7 +13,7 @@ const PropertyOverview = ({ propertyId }: PropertyOverviewProps) => {
 
   if (isLoading) return <>A carregar…</>;
   if (isError || !property) {
-    return <>Property not Found</>;
+    return <>Imóvel indisponível</>;
   }
 
   return (
@@ -36,8 +36,8 @@ const PropertyOverview = ({ propertyId }: PropertyOverviewProps) => {
           <div className="flex justify-between items-center gap-3">
             <span className="flex items-center text-yellow-500">
               <Star className="w-4 h-4 mr-1 fill-current" />
-              {property.averageRating.toFixed(1)} ({property.numberOfReviews}{" "}
-              Reviews)
+              {property.averageRating?.toFixed(1) ?? "—"} ({property.numberOfReviews}{" "}
+              avaliações)
             </span>
 
           </div>
@@ -46,24 +46,24 @@ const PropertyOverview = ({ propertyId }: PropertyOverviewProps) => {
 
       {/* Details */}
       <div className="border border-primary-200 rounded-xl p-6 mb-6">
-        <div className="flex justify-between items-center gap-4 px-5">
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
           <div>
             <div className="text-sm text-gray-500">{property.salePrice != null ? "Preço total de venda" : "Renda mensal"}</div>
             <div className="font-semibold">
               {formatListingPrice(property)}
             </div>
           </div>
-          <div className="border-l border-gray-300 h-10"></div>
+          <div className="hidden"></div>
           <div>
             <div className="text-sm text-gray-500">Quartos</div>
-            <div className="font-semibold">{property.beds} bd</div>
+            <div className="font-semibold">{property.beds}</div>
           </div>
-          <div className="border-l border-gray-300 h-10"></div>
+          <div className="hidden"></div>
           <div>
             <div className="text-sm text-gray-500">Casas de banho</div>
-            <div className="font-semibold">{property.baths} ba</div>
+            <div className="font-semibold">{property.baths}</div>
           </div>
-          <div className="border-l border-gray-300 h-10"></div>
+          <div className="hidden"></div>
           <div>
             <div className="text-sm text-gray-500">Área (m²)</div>
             <div className="font-semibold">

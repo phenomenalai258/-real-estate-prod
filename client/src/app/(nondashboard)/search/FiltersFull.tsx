@@ -1,8 +1,9 @@
-import { FiltersState, initialState, setFilters } from "@/state";
+import { FiltersState, initialState, setFilters, toggleFiltersFullOpen } from "@/state";
 import { useAppSelector } from "@/state/redux";
 import { usePathname, useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { useDispatch } from "react-redux";
+import { locationCoordinates } from "@/lib/location";
 import { debounce } from "lodash";
 import { cleanParams, cn, formatEnumString } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
@@ -48,6 +49,7 @@ const FiltersFull = () => {
   const handleSubmit = () => {
     dispatch(setFilters(localFilters));
     updateURL(localFilters);
+    if (window.matchMedia("(max-width: 767px)").matches) dispatch(toggleFiltersFullOpen());
   };
 
   const handleReset = () => {
@@ -66,26 +68,12 @@ const FiltersFull = () => {
   };
 
   const handleLocationSearch = async () => {
-    if (!process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN) { dispatch(setFilters(localFilters)); return; }
-    try {
-      const response = await fetch(
-        `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(
-          localFilters.location
-        )}.json?access_token=${
-          process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN
-        }&country=mz&language=pt&fuzzyMatch=true`
-      );
-      const data = await response.json();
-      if (data.features && data.features.length > 0) {
-        const [lng, lat] = data.features[0].center;
-        setLocalFilters((prev) => ({
-          ...prev,
-          coordinates: [lng, lat],
-        }));
-      }
-    } catch (err) {
-      console.error("Error search location:", err);
-    }
+    const location = localFilters.location.trim();
+    const coordinates = await locationCoordinates(location);
+    const updated = { ...localFilters, location, coordinates };
+    setLocalFilters(updated);
+    dispatch(setFilters(updated));
+    updateURL(updated);
   };
 
   if (!isFiltersFullOpen) return null;
@@ -104,11 +92,13 @@ const FiltersFull = () => {
                 setLocalFilters((prev) => ({
                   ...prev,
                   location: e.target.value,
+                  coordinates: null,
                 }))
               }
               className="rounded-l-xl rounded-r-none border-r-0"
             />
             <Button
+              aria-label="Pesquisar localização"
               onClick={handleLocationSearch}
               className="rounded-r-xl rounded-l-none border-l-none border-black shadow-none border hover:bg-primary-700 hover:text-primary-50"
             >
@@ -138,7 +128,7 @@ const FiltersFull = () => {
                 }
               >
                 <Icon className="w-6 h-6 mb-2" />
-                <span>{type}</span>
+                <span>{formatEnumString(type)}</span>
               </div>
             ))}
           </div>
@@ -172,14 +162,14 @@ const FiltersFull = () => {
               }
             >
               <SelectTrigger className="w-full rounded-xl">
-                <SelectValue placeholder="Beds" />
+                <SelectValue placeholder="Quartos" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="any">Qualquer beds</SelectItem>
-                <SelectItem value="1">1+ bed</SelectItem>
-                <SelectItem value="2">2+ beds</SelectItem>
-                <SelectItem value="3">3+ beds</SelectItem>
-                <SelectItem value="4">4+ beds</SelectItem>
+                <SelectItem value="any">Qualquer número</SelectItem>
+                <SelectItem value="1">1+ quarto</SelectItem>
+                <SelectItem value="2">2+ quartos</SelectItem>
+                <SelectItem value="3">3+ quartos</SelectItem>
+                <SelectItem value="4">4+ quartos</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -192,13 +182,13 @@ const FiltersFull = () => {
               }
             >
               <SelectTrigger className="w-full rounded-xl">
-                <SelectValue placeholder="Baths" />
+                <SelectValue placeholder="Casas de banho" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="any">Qualquer baths</SelectItem>
-                <SelectItem value="1">1+ bath</SelectItem>
-                <SelectItem value="2">2+ baths</SelectItem>
-                <SelectItem value="3">3+ baths</SelectItem>
+                <SelectItem value="any">Qualquer número</SelectItem>
+                <SelectItem value="1">1+ casa de banho</SelectItem>
+                <SelectItem value="2">2+ casas de banho</SelectItem>
+                <SelectItem value="3">3+ casas de banho</SelectItem>
               </SelectContent>
             </Select>
           </div>

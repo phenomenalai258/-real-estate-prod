@@ -29,7 +29,7 @@ export default function PropertyEditor({ property }: { property: Property }) {
     try {
       await update({ id: property.id, changes }).unwrap();
       setConfirmWithdrawal(false);
-      setNotice(changes.isPublished === false ? "Anúncio retirado da pesquisa. As candidaturas existentes foram mantidas." : changes.isPublished === true ? "Anúncio novamente publicado." : "Alterações guardadas.");
+      setNotice(changes.isPublished === false ? "Anúncio retirado da pesquisa. As candidaturas existentes foram mantidas." : changes.isPublished === true ? (property.isSuspended ? "Preferência guardada. O anúncio continua suspenso." : "Anúncio novamente publicado.") : "Alterações guardadas.");
     } catch (failure) {
       const detail = failure as { data?: { message?: string } };
       setError(detail.data?.message || "Não foi possível guardar. Tente novamente; os dados do formulário foram mantidos.");
@@ -63,7 +63,7 @@ export default function PropertyEditor({ property }: { property: Property }) {
       </fieldset>
     </form>
     <div className="border-t pt-5 space-y-3">
-      <h3 className="font-semibold">{property.isPublished ? "Anúncio publicado" : "Anúncio retirado"}</h3>
+      <h3 className="font-semibold">{property.isSuspended ? "Suspenso pela administração" : property.isPublished ? "Anúncio publicado" : "Anúncio retirado"}</h3>
       <p className="text-sm text-gray-600">Retirar esconde o anúncio da pesquisa e impede novas candidaturas. Pode voltar a publicá-lo; o histórico é mantido.</p>
       {confirmWithdrawal ? <div className="space-y-3">
         <p>Retirar este anúncio da pesquisa?</p>

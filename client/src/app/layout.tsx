@@ -5,7 +5,7 @@ import Providers from "./providers";
 import { Toaster } from "@/components/ui/sonner";
 
 export const metadata: Metadata = {
-  title: "socasas | Venda e arrendamento em Maputo",
+  title: "Só Casas | Venda e arrendamento em Maputo",
   description: "Encontre imóveis para comprar ou arrendar por mês em Moçambique.",
 };
 

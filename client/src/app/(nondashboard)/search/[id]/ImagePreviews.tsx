@@ -18,7 +18,8 @@ const ImagePreviews = ({ images }: ImagePreviewsProps) => {
   };
 
   return (
-    <div className="relative h-[450px] w-full">
+    <div className="relative h-[clamp(240px,48vw,520px)] w-full rounded-2xl overflow-hidden bg-primary-100">
+      {images.length > 1 && <span className="absolute z-10 bottom-4 right-4 bg-black/70 text-white px-3 py-1 rounded-full">{currentImageIndex+1} / {images.length}</span>}
       {images.map((image, index) => (
         <div
           key={image}
@@ -32,13 +33,13 @@ const ImagePreviews = ({ images }: ImagePreviewsProps) => {
             fill
             sizes="100vw"
             priority={index == 0}
-            className="object-cover cursor-pointer transition-transform duration-500 ease-in-out"
+            className="object-contain transition-transform duration-500 ease-in-out"
           />
         </div>
       ))}
       <button
         onClick={handlePrev}
-        className="absolute left-0 top-1/2 transform -translate-y-1/2 bg-primary-700 bg-opacity-50 p-2 rounded-full focus:outline-none focus:ring focus:ring-secondary-300"
+        className="absolute left-3 top-1/2 transform -translate-y-1/2 bg-primary-700 bg-opacity-50 p-2 rounded-full focus:outline-none focus:ring focus:ring-secondary-300"
         aria-label="Fotografia anterior"
         hidden={images.length < 2}
       >
@@ -46,7 +47,7 @@ const ImagePreviews = ({ images }: ImagePreviewsProps) => {
       </button>
       <button
         onClick={handleNext}
-        className="absolute right-0 top-1/2 transform -translate-y-1/2 bg-primary-700 bg-opacity-50 p-2 rounded-full focus:outline-none focus:ring focus:ring-secondary-300"
+        className="absolute right-3 top-1/2 transform -translate-y-1/2 bg-primary-700 bg-opacity-50 p-2 rounded-full focus:outline-none focus:ring focus:ring-secondary-300"
         aria-label="Fotografia seguinte"
         hidden={images.length < 2}
       >

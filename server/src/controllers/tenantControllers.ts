@@ -6,7 +6,7 @@ import { wktToGeoJSON } from "@terraformer/wkt";
 
 
 
-const publishedFavorites = { favorites: { where: { isPublished: true } } };
+const publishedFavorites = { favorites: { where: { isPublished: true, isSuspended: false } } };
 
 export const getTenant = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -94,7 +94,7 @@ export const getCurrentResidences = async (
         const coordinates: { coordinates: string }[] =
           await prisma.$queryRaw`SELECT ST_asText(coordinates) as coordinates from "Location" where id = ${property.location.id}`;
 
-        const geoJSON: any = wktToGeoJSON(coordinates[0]?.coordinates || "");
+        const geoJSON: any = coordinates[0]?.coordinates && !coordinates[0].coordinates.includes("EMPTY") ? wktToGeoJSON(coordinates[0].coordinates) : { coordinates: [null, null] };
         const longitude = geoJSON.coordinates[0];
         const latitude = geoJSON.coordinates[1];
 
@@ -141,7 +141,7 @@ export const addFavoriteProperty = async (
         where: { cognitoId },
         data: {
           favorites: {
-            connect: { id: propertyIdNumber, isPublished: true },
+            connect: { id: propertyIdNumber, isPublished: true, isSuspended: false },
           },
         },
         include: publishedFavorites,
@@ -171,7 +171,7 @@ export const removeFavoriteProperty = async (
       where: { cognitoId },
       data: {
         favorites: {
-          disconnect: { id: propertyIdNumber, isPublished: true },
+          disconnect: { id: propertyIdNumber, isPublished: true, isSuspended: false },
         },
       },
       include: publishedFavorites,

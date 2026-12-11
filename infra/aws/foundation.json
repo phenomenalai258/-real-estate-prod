@@ -87,6 +87,14 @@
         ]
       }
     },
+    "Moderators": {
+      "Type": "AWS::Cognito::UserPoolGroup",
+      "Properties": {
+        "GroupName": "socasas-admin",
+        "Description": "Moderação de anúncios da Só Casas",
+        "UserPoolId": { "Ref": "UserPool" }
+      }
+    },
     "UserPoolClient": {
       "Type": "AWS::Cognito::UserPoolClient",
       "Properties": {

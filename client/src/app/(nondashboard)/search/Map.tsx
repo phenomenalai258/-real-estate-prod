@@ -13,8 +13,9 @@ export default function Map() {
   const { data: properties, isLoading, isError } = useGetPropertiesQuery(filters);
   useEffect(() => {
     if (!token || !container.current || !properties) return;
-    const map = new mapboxgl.Map({ container: container.current, accessToken: token, style: "mapbox://styles/mapbox/streets-v12", center: filters.coordinates, zoom: 11 });
+    const map = new mapboxgl.Map({ container: container.current, accessToken: token, style: "mapbox://styles/mapbox/streets-v12", center: filters.coordinates ?? [32.5732, -25.9692], zoom: 11 });
     properties.forEach(property => {
+      if (property.location.coordinates?.latitude == null || property.location.coordinates.longitude == null) return;
       const node = document.createElement("div");
       const link = document.createElement("a");
       link.href = "/search/" + property.id;
@@ -28,7 +29,7 @@ export default function Map() {
     });
     return () => map.remove();
   }, [properties, filters.coordinates]);
-  if (!token) return <aside className="p-6 text-sm">O mapa estará disponível em breve. Consulte a localização nos anúncios.</aside>;
+  if (!token) return null;
   if (isLoading) return <p>A carregar mapa…</p>;
   if (isError) return <p>Não foi possível carregar o mapa.</p>;
   return <div ref={container} className="basis-5/12 grow min-h-80 rounded-xl" />;

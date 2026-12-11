@@ -38,6 +38,16 @@ test("PostGIS: concurrent applications and approvals never create automatic leas
       assert.equal(found.statusCode,200);
       assert.deepEqual(found.body.map(row => row.id).sort((a,b) => a-b),ids);
     }
+    const {getNeighbourhoods} = require("../src/controllers/propertyControllers");
+    await prisma.location.update({where:{id:locationId},data:{address:prefix+" · Escola"}});
+    await prisma.$executeRaw`UPDATE "Location" SET coordinates=ST_GeogFromText('SRID=4326;POINT EMPTY') WHERE id=${locationId}`;
+    const withoutPin = res();
+    await getProperty({params:{id:String(saleId)}},withoutPin);
+    assert.equal(withoutPin.statusCode,200);
+    assert.equal(withoutPin.body.location.coordinates.latitude,null);
+    const neighbourhoods = res();
+    await getNeighbourhoods({query:{offer:"sale"}},neighbourhoods);
+    assert.ok(neighbourhoods.body.includes(prefix));
     const saleOwner = {user:{id:prefix+"-owner",role:"manager"},params:{id:String(saleId)}};
     const editedSale = res();
     await updateProperty({...saleOwner,body:{salePrice:2950000}},editedSale);
@@ -45,6 +55,10 @@ test("PostGIS: concurrent applications and approvals never create automatic leas
     const wrongPrice = res();
     await updateProperty({...saleOwner,body:{pricePerMonth:500}},wrongPrice);
     assert.equal(wrongPrice.statusCode,404);
+    const ready = res();
+    ready.set = () => {};
+    await require("../src/controllers/readiness").readiness({}, ready);
+    assert.deepEqual(ready.body, {status:"ready"});
     const request={user:{id:prefix+"-tenant",role:"tenant"},body:{propertyId,name:"Teste",email:"tenant@example.com",phoneNumber:"841234567",status:"Approved"}};
     const inquiry = res();
     await createApplication({...request,body:{...request.body,propertyId:saleId}},inquiry);
@@ -98,6 +112,58 @@ test("PostGIS: concurrent applications and approvals never create automatic leas
     const restored = res();
     await getTenant(favorite, restored);
     assert.deepEqual(restored.body.favorites.map(p => p.id), [propertyId]);
+    const { moderateProperty, adminOverview } = require("../src/controllers/adminControllers");
+    const operator = {user:{id:prefix+"-admin"},params:{id:String(propertyId)}};
+    const moderation = async suspended => {
+      const result = res();
+      await moderateProperty({...operator,body:{suspended,reason:"Ensaio de moderação"}},result);
+      assert.equal(result.statusCode,200);
+    };
+    await Promise.all([moderation(true), moderation(true)]);
+    const events = () => prisma.moderationEvent.count({where:{propertyId}});
+    assert.equal(await events(),1);
+    const ownerPublication = res();
+    await updateProperty({...editRequest,body:{isPublished:true}},ownerPublication);
+    assert.equal(ownerPublication.statusCode,200);
+    const hidden = res();
+    await getProperties({query:criteria},hidden);
+    assert.deepEqual(hidden.body,[]);
+    const suspendedDetail = res();
+    await getProperty({params:editRequest.params},suspendedDetail);
+    assert.equal(suspendedDetail.statusCode,404);
+    const hiddenFavorite = res();
+    await getTenant(favorite,hiddenFavorite);
+    assert.deepEqual(hiddenFavorite.body.favorites,[]);
+    const suspendedApplication = res();
+    await createApplication(request,suspendedApplication);
+    assert.equal(suspendedApplication.statusCode,404);
+    const summary = res();
+    await adminOverview({query:{before:String(propertyId+1)}},summary);
+    assert.equal(summary.statusCode,200);
+    assert.equal(summary.body.properties[0].id,propertyId);
+    assert.equal(summary.body.properties[0].moderationEvents[0].reason,"Ensaio de moderação");
+    assert.equal(summary.body.properties[0]._count.applications,1);
+    await updateProperty({...editRequest,body:{isPublished:false}},res());
+    await moderation(false);
+    assert.equal(await events(),2);
+    const stillWithdrawn = res();
+    await getProperty({params:editRequest.params},stillWithdrawn);
+    assert.equal(stillWithdrawn.statusCode,404);
+    await updateProperty({...editRequest,body:{isPublished:true}},res());
+    const secondTenant = prefix+"-second";
+    await prisma.tenant.create({data:{cognitoId:secondTenant,name:"Teste 2",email:"second@example.com",phoneNumber:""}});
+    const secondRequest = {...request,user:{id:secondTenant,role:"tenant"}};
+    const submitted = res();
+    await createApplication(secondRequest,submitted);
+    assert.equal(submitted.statusCode,201);
+    const denied = res();
+    await updateApplicationStatus({...editRequest,params:{id:String(submitted.body.id)},body:{status:"Denied"}},denied);
+    assert.equal(denied.statusCode,200);
+    const secondInbox = res();
+    await listApplications(secondRequest,secondInbox);
+    assert.deepEqual(secondInbox.body.map(a=>a.id),[submitted.body.id]);
+    assert.equal(secondInbox.body[0].status,"Denied");
+    assert.equal(await prisma.lease.count({where:{propertyId}}),0);
     const removed = res();
     await removeFavoriteProperty(favorite, removed);
     assert.equal(removed.statusCode, 200);
@@ -108,11 +174,12 @@ test("PostGIS: concurrent applications and approvals never create automatic leas
       await prisma.property.delete({where:{id:saleId}});
     }
     if(propertyId) {
+      await prisma.moderationEvent.deleteMany({where:{propertyId}});
       await prisma.application.deleteMany({where:{propertyId}});
       await prisma.property.delete({where:{id:propertyId}});
     }
     if(locationId) await prisma.location.delete({where:{id:locationId}});
-    await prisma.tenant.deleteMany({where:{cognitoId:prefix+"-tenant"}});
+    await prisma.tenant.deleteMany({where:{cognitoId:{in:[prefix+"-tenant",prefix+"-second"]}}});
     await prisma.manager.deleteMany({where:{cognitoId:prefix+"-owner"}});
     await prisma.$disconnect();
   }

@@ -17,6 +17,19 @@ const s3Client = new S3Client({
   region: process.env.AWS_REGION,
 });
 
+export async function getNeighbourhoods(req: Request, res: Response) {
+  try {
+    const sale = req.query.offer === "sale";
+    const rows = await prisma.$queryRaw<{ name: string }[]>`
+      SELECT DISTINCT split_part(l.address, ' · ', 1) AS name
+      FROM "Location" l JOIN "Property" p ON p."locationId" = l.id
+      WHERE p."isPublished" AND NOT p."isSuspended" AND strpos(l.address, ' · ') > 1
+        AND ${sale ? Prisma.sql`p."salePrice" IS NOT NULL` : Prisma.sql`p."pricePerMonth" IS NOT NULL`}
+      ORDER BY name LIMIT 100`;
+    res.json(rows.map(row => row.name));
+  } catch (error) { respondError(res, error); }
+}
+
 export const getProperties = async (
   req: Request,
   res: Response
@@ -42,7 +55,7 @@ export const getProperties = async (
       if (value !== undefined && value !== "any" && (typeof value !== "string" || !value.trim() || !Number.isFinite(Number(value)))) throw new HttpError(400, "Filtro numérico inválido.");
     }
     if (propertyType && propertyType !== "any" && !Object.values(PropertyType).includes(propertyType as PropertyType)) throw new HttpError(400, "Tipo de imóvel inválido.");
-    const whereConditions: Prisma.Sql[] = [Prisma.sql`p."isPublished" = true`];
+    const whereConditions: Prisma.Sql[] = [Prisma.sql`p."isPublished" = true AND p."isSuspended" = false`];
 
     const offer = req.query.offer;
     if (offer !== undefined && offer !== "rent" && offer !== "sale") throw new HttpError(400, "Modalidade inválida.");
@@ -85,13 +98,13 @@ export const getProperties = async (
       whereConditions.push(Prisma.sql`p.baths >= ${Number(baths)}`);
     }
 
-    if (squareFeetMin) {
+    if (squareFeetMin && squareFeetMin !== "any") {
       whereConditions.push(
         Prisma.sql`p."squareFeet" >= ${Number(squareFeetMin)}`
       );
     }
 
-    if (squareFeetMax) {
+    if (squareFeetMax && squareFeetMax !== "any") {
       whereConditions.push(
         Prisma.sql`p."squareFeet" <= ${Number(squareFeetMax)}`
       );
@@ -185,7 +198,7 @@ const getPropertyDetails = async (req: Request, res: Response, managed: boolean)
   try {
     const { id } = req.params;
     const property = await prisma.property.findFirst({
-      where: { id: positiveId(id), ...(managed ? { managerCognitoId: req.user!.id } : { isPublished: true }) },
+      where: { id: positiveId(id), ...(managed ? { managerCognitoId: req.user!.id } : { isPublished: true, isSuspended: false }) },
       include: {
         location: true,
       },
@@ -195,7 +208,7 @@ const getPropertyDetails = async (req: Request, res: Response, managed: boolean)
       const coordinates: { coordinates: string }[] =
         await prisma.$queryRaw`SELECT ST_asText(coordinates) as coordinates from "Location" where id = ${property.location.id}`;
 
-      const geoJSON: any = wktToGeoJSON(coordinates[0]?.coordinates || "");
+      const geoJSON: any = coordinates[0]?.coordinates && !coordinates[0].coordinates.includes("EMPTY") ? wktToGeoJSON(coordinates[0].coordinates) : { coordinates: [null, null] };
       const longitude = geoJSON.coordinates[0];
       const latitude = geoJSON.coordinates[1];
 
@@ -229,6 +242,72 @@ export const updateProperty = async (req: Request, res: Response): Promise<void>
     res.json({ id, ...data });
   } catch (error) { respondError(res, error); }
 };
+
+function validatePhoto(file: Express.Multer.File) {
+  const bytes = file.buffer;
+  const valid = (file.mimetype === "image/jpeg" && bytes.subarray(0, 3).equals(Buffer.from([255, 216, 255]))) ||
+    (file.mimetype === "image/png" && bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) ||
+    (file.mimetype === "image/webp" && bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP");
+  if (!valid) throw new HttpError(400, "Fotografia inválida.");
+}
+
+async function uploadPhoto(file: Express.Multer.File, uploaded: string[]) {
+  const bucket = process.env.S3_BUCKET_NAME;
+  if (!bucket || !process.env.AWS_REGION) throw new HttpError(503, "Armazenamento de fotografias ainda não configurado.");
+
+  const publicBase = imageBaseUrl();
+  const key = `properties/${randomUUID()}`;
+  await new Upload({
+    client: s3Client,
+    params: { Bucket: bucket, Key: key, Body: file.buffer, ContentType: file.mimetype },
+  }).done();
+  uploaded.push(key);
+  return imageUrl(publicBase, key);
+}
+
+async function cleanUploadedPhotos(keys: string[]) {
+  if (!keys.length) return;
+  try {
+    await s3Client.send(new DeleteObjectsCommand({
+      Bucket: process.env.S3_BUCKET_NAME,
+      Delete: { Objects: keys.map(Key => ({ Key })) },
+    }));
+  } catch { console.error("Falha ao limpar fotografias de um envio interrompido."); }
+}
+
+export async function replacePropertyPhoto(req: Request, res: Response): Promise<void> {
+  const uploaded: string[] = [];
+  try {
+    const id = positiveId(req.params.id);
+    const where = { id, managerCognitoId: req.user!.id };
+    const property = await prisma.property.findFirst({ where, select: { photoUrls: true } });
+    if (!property) throw new HttpError(404, "Imóvel não encontrado.");
+    if (!req.file) throw new HttpError(400, "Seleccione uma fotografia.");
+    const rawIndex = req.body.index;
+    const index = Number(rawIndex);
+    if (typeof rawIndex !== "string" || !/^\d+$/.test(rawIndex) ||
+        !Number.isSafeInteger(index) || index >= Math.max(1, property.photoUrls.length)) {
+      throw new HttpError(400, "Seleccione uma fotografia existente.");
+    }
+    if (req.body.previous !== (property.photoUrls[index] ?? "")) {
+      throw new HttpError(409, "A fotografia já foi alterada. Actualize a página e tente novamente.");
+    }
+
+    validatePhoto(req.file);
+    const photoUrls = [...property.photoUrls];
+    photoUrls[index] = await uploadPhoto(req.file, uploaded);
+    const result = await prisma.property.updateMany({
+      where: { ...where, photoUrls: { equals: property.photoUrls } },
+      data: { photoUrls },
+    });
+    if (!result.count) throw new HttpError(409, "As fotografias mudaram. Actualize a página e tente novamente.");
+    uploaded.length = 0;
+    res.json({ id, photoUrls });
+  } catch (error) {
+    await cleanUploadedPhotos(uploaded);
+    respondError(res, error);
+  }
+}
 
 export const createProperty = async (
   req: Request,
@@ -280,40 +359,18 @@ export const createProperty = async (
     }
     for (const key of ["isPetsAllowed", "isParkingIncluded"]) if (!["true", "false"].includes(propertyData[key])) throw new HttpError(400, "Condição inválida.");
     const latitude = Number(rawLatitude), longitude = Number(rawLongitude);
-    if (rawLatitude === undefined || rawLongitude === undefined || rawLatitude === "" || rawLongitude === "" || !Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) throw new HttpError(400, "Indique coordenadas válidas.");
+    const hasPoint = rawLatitude !== undefined || rawLongitude !== undefined;
+    if (hasPoint && (rawLatitude == null || rawLongitude == null || rawLatitude === "" || rawLongitude === "" || !Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180)) throw new HttpError(400, "Indique coordenadas válidas.");
     if (!files?.length) throw new HttpError(400, "Adicione pelo menos uma fotografia.");
-    for (const file of files) {
-      const b = file.buffer;
-      const valid = (file.mimetype === "image/jpeg" && b.subarray(0,3).equals(Buffer.from([255,216,255]))) ||
-        (file.mimetype === "image/png" && b.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))) ||
-        (file.mimetype === "image/webp" && b.toString("ascii",0,4) === "RIFF" && b.toString("ascii",8,12) === "WEBP");
-      if (!valid) throw new HttpError(400, "Fotografia inválida.");
-    }
-    if (!process.env.S3_BUCKET_NAME || !process.env.AWS_REGION) throw new HttpError(503, "Armazenamento de fotografias ainda não configurado.");
-    const publicBase = imageBaseUrl();
+    files.forEach(validatePhoto);
     const photoUrls: string[] = [];
-    for (const file of files) {
-        const uploadParams = {
-          Bucket: process.env.S3_BUCKET_NAME!,
-          Key: `properties/${randomUUID()}`,
-          Body: file.buffer,
-          ContentType: file.mimetype,
-        };
-
-        await new Upload({
-          client: s3Client,
-          params: uploadParams,
-        }).done();
-
-        uploaded.push(uploadParams.Key);
-        photoUrls.push(imageUrl(publicBase, uploadParams.Key));
-    }
+    for (const file of files) photoUrls.push(await uploadPhoto(file, uploaded));
 
     const newProperty = await prisma.$transaction(async tx => {
     // Location and property must be committed together.
     const [location] = await tx.$queryRaw<Location[]>`
       INSERT INTO "Location" (address, city, state, country, "postalCode", coordinates)
-      VALUES (${address}, ${city}, ${state}, ${country}, ${postalCode}, ST_SetSRID(ST_MakePoint(${longitude}, ${latitude}), 4326))
+      VALUES (${address}, ${city}, ${state}, ${country}, ${postalCode}, ${hasPoint ? Prisma.sql`ST_SetSRID(ST_MakePoint(${longitude}, ${latitude}), 4326)` : Prisma.sql`ST_GeogFromText('SRID=4326;POINT EMPTY')`})
       RETURNING id, address, city, state, country, "postalCode", ST_AsText(coordinates) as coordinates;
     `;
 
@@ -353,10 +410,7 @@ export const createProperty = async (
     });
     res.status(201).json(newProperty);
   } catch (error: unknown) {
-    if (uploaded.length) {
-      try { await s3Client.send(new DeleteObjectsCommand({ Bucket: process.env.S3_BUCKET_NAME, Delete: { Objects: uploaded.map(Key => ({ Key })) } })); }
-      catch { console.error("Falha ao limpar fotografias de uma publicação interrompida."); }
-    }
+    await cleanUploadedPhotos(uploaded);
     respondError(res, error);
   }
 };

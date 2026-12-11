@@ -22,7 +22,7 @@ Mapbox já faz parte do código original para mapas. É um serviço externo à A
 
 O proprietário cria ou utiliza a sua própria conta AWS, introduzindo pessoalmente os dados de identidade e pagamento. Activar MFA na conta principal e utilizar uma identidade administrativa separada para o trabalho diário. Não criar nem enviar chaves root no chat ou no GitHub.
 
-Antes de criar recursos, escolher região comum com Amplify Hosting, Cognito, EC2 e RDS PostgreSQL disponíveis e avaliar acesso desde Maputo. Configurar alertas de custos e confirmar uma estimativa no AWS Pricing Calculator. Os alertas não garantem um limite rígido de gastos. A estimativa deve incluir EC2, EBS, IPv4, ALB, RDS, backups, armazenamento/fotografias/tráfego, Amplify, Cognito, logs e DNS. Não assumir que créditos promocionais cobrem o ambiente inteiro.
+A região escolhida é `eu-north-1` (Estocolmo). Antes de criar recursos, confirmar o custo e o desempenho desde Maputo. Configurar alertas de custos e confirmar uma estimativa no AWS Pricing Calculator. Os alertas não garantem um limite rígido de gastos. A estimativa deve incluir EC2, EBS, IPv4, ALB, RDS, backups, armazenamento/fotografias/tráfego, Amplify, Cognito, logs e DNS. Não assumir que créditos promocionais cobrem o ambiente inteiro.
 
 ## 2. Fundação: contas e fotografias
 
@@ -48,7 +48,7 @@ Na EC2, instalar Node.js 22 em `/usr/bin/node`, Nginx e o agente SSM adequado à
 
 Na pasta `server`, instalar dependências com `npm ci`, gerar o cliente Prisma e compilar com `npm run build`. Usando a identidade de migrações e a base **de ensaio**, executar `npx prisma migrate deploy`. Nunca executar o seed destrutivo original. Configurar o serviço e o proxy a partir de `infra/aws/socasas-api.service` e `infra/aws/nginx-api.conf`; verificar com `systemd-analyze verify` e `nginx -t` na máquina alvo antes de activar. Estes dois ficheiros ainda não foram ensaiados numa EC2.
 
-O health check do ALB pode usar `/` (resposta da API), mas isso mede apenas se o processo responde; não prova ligação à base. Fazer também um pedido real de pesquisa e o ensaio autenticado.
+Configurar a verificação de saúde do balanceador em `/ready`. A API devolve 200 quando consegue consultar o esquema dos anúncios e o PostGIS, e 503 quando a dependência está indisponível. Fazer também um pedido real de pesquisa e o ensaio autenticado.
 
 ## 4. Site no Amplify Hosting
 

@@ -1,5 +1,7 @@
 # Preparação do lançamento — socasas
 
+Consultar o [checklist de lançamento](checklist-lancamento.md) para o estado verificado, os bloqueios e a sequência de publicação.
+
 ## Âmbito aprovado
 
 Compra/venda e arrendamento em Moçambique, começando por Maputo, com modalidade e preço escolhidos pelo proprietário. O ramo de desenvolvimento permite criar, pesquisar e editar preços de anúncios para venda ou arrendamento mensal, com pedidos de contacto para compra. Proprietários/gestores publicam imóveis; interessados candidatam-se; proprietários aprovam ou recusam. Aprovação sem contrato automático. Nenhuma integração M-Pesa enquanto condições e acesso não estiverem claros. Nome confirmado: socasas. Logótipo obtido da página oficial indicada pelo proprietário: https://www.facebook.com/SOCASAS.
@@ -33,7 +35,7 @@ Decisão confirmada: usar AWS mantendo a arquitectura existente. Comparar a conf
 - Cognito para contas e S3 privado com CloudFront para imagens, com permissões mínimas;
 - DNS e domínio escolhidos por ti, certificados HTTPS e email de suporte.
 
-O fornecedor é AWS; região, orçamento e domínio continuam por definir. Não foram criados serviços pagos. O domínio deve ser pesquisado quanto a disponibilidade e coerência com a marca antes da compra. Ver `aws-setup.md` para a preparação técnica e os passos que dependem da conta AWS do proprietário.
+O fornecedor é AWS; a região escolhida é `eu-north-1`. O orçamento de alojamento e o domínio aguardam decisão. Não foram criados serviços pagos. O domínio deve ser pesquisado quanto a disponibilidade e coerência com a marca antes da compra. Ver `aws-setup.md` para a preparação técnica e os passos que dependem da conta AWS do proprietário.
 
 ## Depende de ti
 

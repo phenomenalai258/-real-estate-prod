@@ -11,22 +11,42 @@ import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { fetchAuthSession, getCurrentUser } from "aws-amplify/auth";
 import { FiltersState } from ".";
 
+function accountMode(id: string, registeredRole: unknown) {
+  const selected = typeof window !== "undefined" && sessionStorage.getItem("socasas.mode." + id);
+  if (selected === "tenant" || selected === "manager") return selected;
+  return registeredRole === "manager" ? "manager" : "tenant";
+}
+
 export type PropertyChanges = Partial<Pick<Property, "name" | "description" | "salePrice" | "pricePerMonth" | "securityDeposit" | "applicationFee" | "isPetsAllowed" | "isParkingIncluded" | "isPublished">>;
+
+interface AdminOverview {
+  owners: number;
+  interested: number;
+  applications: number;
+  next: number | null;
+  properties: Array<{
+    id: number; name: string; salePrice: number | null; pricePerMonth: number | null;
+    isPublished: boolean; isSuspended: boolean; manager: { name: string };
+    _count: { applications: number }; moderationEvents: Array<{ reason: string; createdAt: string }>;
+  }>;
+}
 
 export const api = createApi({
   baseQuery: fetchBaseQuery({
-    baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:3002",
+    baseUrl: process.env.NEXT_PUBLIC_SIGNED_PILOT === "true" ? "/api/pilot" : process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:3002",
     prepareHeaders: async (headers) => {
       const session = await fetchAuthSession().catch(() => ({ tokens: undefined }));
       const { idToken } = session.tokens ?? {};
-      if (idToken) {
-        headers.set("Authorization", `Bearer ${idToken}`);
+      if (idToken?.payload.sub) {
+        headers.set("X-Socasas-Mode", accountMode(idToken.payload.sub, idToken.payload["custom:role"]));
+        headers.set(process.env.NEXT_PUBLIC_SIGNED_PILOT === "true" ? "X-Socasas-Session" : "Authorization", `Bearer ${idToken}`);
       }
       return headers;
     },
   }),
   reducerPath: "api",
   tagTypes: [
+    "Administration",
     "Managers",
     "Tenants",
     "Properties",
@@ -42,7 +62,7 @@ export const api = createApi({
           const session = await fetchAuthSession();
           const { idToken } = session.tokens ?? {};
           const user = await getCurrentUser();
-          const userRole = idToken?.payload["custom:role"] as string;
+          const userRole = accountMode(user.userId, idToken?.payload["custom:role"]);
 
           const endpoint =
             userRole === "manager"
@@ -67,6 +87,7 @@ export const api = createApi({
           if (userDetailsResponse.error) return { error: userDetailsResponse.error };
           return {
             data: {
+              isAdmin: Array.isArray(idToken?.payload["cognito:groups"]) && idToken.payload["cognito:groups"].includes("socasas-admin"),
               cognitoInfo: { ...user },
               userInfo: userDetailsResponse.data as Tenant | Manager,
               userRole,
@@ -78,6 +99,20 @@ export const api = createApi({
       },
     }),
 
+    getAdminOverview: build.query<AdminOverview, number | null>({
+      query: before => ({ url: "/admin", params: before ? { before } : {} }),
+      providesTags: ["Administration"],
+      keepUnusedDataFor: 0,
+    }),
+    moderateProperty: build.mutation<void, { id: number; suspended: boolean; reason: string }>({
+      query: ({ id, ...body }) => ({ url: "/admin/properties/" + id, method: "PATCH", body }),
+      invalidatesTags: ["Administration", "Properties", "PropertyDetails", "Tenants"],
+    }),
+
+    getNeighbourhoods: build.query<string[], string>({
+      query: offer => ({url: "properties/neighbourhoods", params: {offer}}),
+      providesTags: ["Properties"],
+    }),
     // property related endpoints
     getProperties: build.query<
       Property[],
@@ -135,6 +170,13 @@ export const api = createApi({
 
     updateProperty: build.mutation<{ id: number } & PropertyChanges, { id: number; changes: PropertyChanges }>({
       query: ({ id, changes }) => ({ url: `properties/${id}`, method: "PATCH", body: changes }),
+      invalidatesTags: (result, _error, { id }) => result ? [
+        { type: "PropertyDetails", id }, { type: "Properties", id: "LIST" }, "Applications",
+      ] : [],
+    }),
+
+    replacePropertyPhoto: build.mutation<{ id: number; photoUrls: string[] }, { id: number; photo: FormData }>({
+      query: ({ id, photo }) => ({ url: `properties/${id}/photo`, method: "PATCH", body: photo }),
       invalidatesTags: (result, _error, { id }) => result ? [
         { type: "PropertyDetails", id }, { type: "Properties", id: "LIST" }, "Applications",
       ] : [],
@@ -369,12 +411,16 @@ export const api = createApi({
 
 export const {
   useGetAuthUserQuery,
+  useGetAdminOverviewQuery,
+  useModeratePropertyMutation,
   useUpdateTenantSettingsMutation,
   useUpdateManagerSettingsMutation,
   useGetPropertiesQuery,
+  useGetNeighbourhoodsQuery,
   useGetPropertyQuery,
   useGetManagedPropertyQuery,
   useUpdatePropertyMutation,
+  useReplacePropertyPhotoMutation,
   useGetCurrentResidencesQuery,
   useGetManagerPropertiesQuery,
   useCreatePropertyMutation,

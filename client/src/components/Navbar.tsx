@@ -8,7 +8,7 @@ import { Button } from "./ui/button";
 import { useGetAuthUserQuery } from "@/state/api";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "aws-amplify/auth";
-import { Bell, MessageCircle, Plus, Search } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,6 +27,13 @@ const Navbar = () => {
   const isDashboardPage =
     pathname.includes("/managers") || pathname.includes("/tenants");
 
+  function switchMode(mode: "tenant" | "manager", destination?: string) {
+    if (!authUser) return;
+    sessionStorage.setItem("socasas.mode." + authUser.cognitoInfo.userId, mode);
+    // A full navigation clears cached profile details and inboxes from the previous mode.
+    window.location.assign(destination || (mode === "manager" ? "/managers/newproperty" : "/search"));
+  }
+
   const handleSignOut = async () => {
     await signOut();
     window.location.href = "/";
@@ -34,11 +41,11 @@ const Navbar = () => {
 
   return (
     <div
-      className="fixed top-0 left-0 w-full z-50 shadow-xl"
+      className="fixed top-0 left-0 w-full z-50 sc-nav"
       style={{ height: `${NAVBAR_HEIGHT}px` }}
     >
-      <div className="flex justify-between items-center w-full py-3 px-8 bg-primary-700 text-white">
-        <div className="flex items-center gap-4 md:gap-6">
+      <div className="flex justify-between items-center w-full py-3 px-3 md:px-8 bg-primary-700 text-white">
+        <div className="flex items-center gap-1 md:gap-4">
           {isDashboardPage && (
             <div className="md:hidden">
               <SidebarTrigger />
@@ -52,16 +59,14 @@ const Navbar = () => {
             <div className="flex items-center gap-3">
 
               <Image src="/socasas-logo.jpg" alt="SÓ CASAS" width={48} height={48} className="rounded-full" />
-              <div className="text-xl font-bold">
-                socasas
-                <span className="text-secondary-500 font-light hover:!text-primary-300">
-
-                </span>
+              <div className="hidden sm:block text-2xl font-bold tracking-tight">
+                Só Casas
               </div>
             </div>
           </Link>
           {isDashboardPage && authUser && (
             <Button
+              aria-label={authUser.userRole === "manager" ? "Publicar imóvel" : "Pesquisar imóveis"}
               variant="secondary"
               className="md:ml-4 bg-primary-50 text-primary-700 hover:bg-secondary-500 hover:text-primary-50"
               onClick={() =>
@@ -89,31 +94,27 @@ const Navbar = () => {
           )}
         </div>
         {!isDashboardPage && (
-          <p className="text-primary-200 hidden md:block">
-            Venda e arrendamento em Moçambique
-          </p>
+          <nav className="hidden lg:flex gap-8 font-semibold">
+            <Link href="/search?offer=rent">Arrendar</Link>
+            <Link href="/search?offer=sale">Comprar</Link>
+          </nav>
         )}
-        <div className="flex items-center gap-5">
+        <div className="flex items-center gap-2 md:gap-5">
           {authUser ? (
             <>
-              <div className="relative hidden md:block">
-                <MessageCircle className="w-6 h-6 cursor-pointer text-primary-200 hover:text-primary-400" />
-                <span className="absolute top-0 right-0 w-2 h-2 bg-secondary-700 rounded-full"></span>
-              </div>
-              <div className="relative hidden md:block">
-                <Bell className="w-6 h-6 cursor-pointer text-primary-200 hover:text-primary-400" />
-                <span className="absolute top-0 right-0 w-2 h-2 bg-secondary-700 rounded-full"></span>
-              </div>
-
+              <Button size="sm" variant="secondary" onClick={() => switchMode(authUser.userRole === "manager" ? "tenant" : "manager")}>
+                {authUser.userRole === "manager" ? "Procurar imóvel" : "Publicar imóvel"}
+              </Button>
+              <button className="hidden md:block text-sm underline" onClick={() => switchMode("tenant", "/tenants/favorites")}>Favoritos</button>
               <DropdownMenu>
-                <DropdownMenuTrigger className="flex items-center gap-2 focus:outline-none">
+                <DropdownMenuTrigger aria-label="Menu da conta" className="flex items-center gap-2 focus:outline-none">
                   <Avatar>
                     <AvatarImage src={authUser.userInfo?.image} />
-                    <AvatarFallback className="bg-primary-600">
-                      {authUser.userRole?.[0].toUpperCase()}
+                    <AvatarFallback className="bg-primary-700 text-white">
+                      {(authUser.userInfo?.name?.[0] || authUser.userRole?.[0])?.toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
-                  <p className="text-primary-200 hidden md:block">
+                  <p className="text-primary-700 hidden xl:block max-w-32 truncate">
                     {authUser.userInfo?.name}
                   </p>
                 </DropdownMenuTrigger>
@@ -129,8 +130,13 @@ const Navbar = () => {
                       )
                     }
                   >
-                    Go to Dashboard
+                    O meu painel
                   </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => switchMode("tenant", "/tenants/favorites")}>Favoritos</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => switchMode("manager", "/managers/properties")}>Os meus anúncios</DropdownMenuItem>
+                  {authUser.isAdmin && (
+                    <DropdownMenuItem onClick={() => router.push("/admin")}>Administração</DropdownMenuItem>
+                  )}
                   <DropdownMenuSeparator className="bg-primary-200" />
                   <DropdownMenuItem
                     className="cursor-pointer hover:!bg-primary-700 hover:!text-primary-100"
@@ -141,35 +147,21 @@ const Navbar = () => {
                       )
                     }
                   >
-                    Settings
+                    Definições
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     className="cursor-pointer hover:!bg-primary-700 hover:!text-primary-100"
                     onClick={handleSignOut}
                   >
-                    Sign out
+                    Sair
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </>
           ) : (
             <>
-              <Link href="/signin">
-                <Button
-                  variant="outline"
-                  className="text-white border-white bg-transparent hover:bg-white hover:text-primary-700 rounded-lg"
-                >
-                  Entrar
-                </Button>
-              </Link>
-              <Link href="/signup">
-                <Button
-                  variant="secondary"
-                  className="text-white bg-secondary-600 hover:bg-white hover:text-primary-700 rounded-lg"
-                >
-                  Criar conta
-                </Button>
-              </Link>
+              <Link className="sc-login" href="/signin">Entrar</Link>
+              <Link className="sc-register" href="/signup">Criar conta</Link>
             </>
           )}
         </div>

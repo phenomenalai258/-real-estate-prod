@@ -8,9 +8,9 @@ const ApplicationCard = ({
   userType,
   children,
 }: ApplicationCardProps) => {
-  const [imgSrc, setImgSrc] = useState(
-    application.property.photoUrls?.[0] || "/placeholder.jpg"
-  );
+  const originalImage = application.property.photoUrls?.[0] || "/placeholder.jpg";
+  const [failedImage, setFailedImage] = useState<string>();
+  const imgSrc = failedImage === originalImage ? "/placeholder.jpg" : originalImage;
 
   const statusColor =
     application.status === "Approved"
@@ -24,17 +24,17 @@ const ApplicationCard = ({
 
   return (
     <div className="border rounded-xl overflow-hidden shadow-sm bg-white mb-4">
-      <div className="flex flex-col lg:flex-row  items-start lg:items-center justify-between px-6 md:px-4 py-6 gap-6 lg:gap-4">
+      <div className="flex flex-col xl:flex-row  items-start xl:items-center justify-between px-4 md:px-6 py-6 gap-6 xl:gap-4">
         {/* Property Info Section */}
-        <div className="flex flex-col lg:flex-row gap-5 w-full lg:w-auto">
+        <div className="flex flex-col xl:flex-row gap-5 w-full xl:w-auto min-w-0">
           <Image
             src={imgSrc}
             alt={application.property.name}
             width={200}
             height={150}
-            className="rounded-xl object-cover w-full lg:w-[200px] h-[150px]"
+            className="rounded-xl object-cover w-full xl:w-[200px] h-[150px]"
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            onError={() => setImgSrc("/placeholder.jpg")}
+            onError={() => setFailedImage(originalImage)}
           />
           <div className="flex flex-col justify-between">
             <div>
@@ -53,10 +53,10 @@ const ApplicationCard = ({
         </div>
 
         {/* Divider - visible only on desktop */}
-        <div className="hidden lg:block border-[0.5px] border-primary-200 h-48" />
+        <div className="hidden xl:block border-[0.5px] border-primary-200 h-48" />
 
         {/* Status Section */}
-        <div className="flex flex-col justify-between w-full lg:basis-2/12 lg:h-48 py-2 gap-3 lg:gap-0">
+        <div className="flex flex-col justify-between w-full xl:basis-2/12 xl:min-h-48 py-2 gap-3 xl:gap-0">
           <div>
             <div className="flex justify-between items-center">
               <span className="text-gray-500">Estado:</span>
@@ -85,10 +85,10 @@ const ApplicationCard = ({
         </div>
 
         {/* Divider - visible only on desktop */}
-        <div className="hidden lg:block border-[0.5px] border-primary-200 h-48" />
+        <div className="hidden xl:block border-[0.5px] border-primary-200 h-48" />
 
         {/* Contact Person Section */}
-        <div className="flex flex-col justify-start gap-5 w-full lg:basis-3/12 lg:h-48 py-2">
+        <div className="flex flex-col justify-start gap-5 w-full xl:basis-3/12 xl:min-h-48 py-2">
           <div>
             <div className="text-lg font-semibold">
               {userType === "manager" ? "Interessado" : "Proprietário"}

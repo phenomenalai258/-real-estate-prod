@@ -133,6 +133,7 @@ declare global {
   }
 
   interface User {
+    isAdmin?: boolean;
     cognitoInfo: AuthUser;
     userInfo: Tenant | Manager;
     userRole: JsonObject | JsonPrimitive | JsonArray;

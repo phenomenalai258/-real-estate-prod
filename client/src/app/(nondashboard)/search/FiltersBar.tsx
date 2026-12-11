@@ -8,8 +8,10 @@ import { useAppSelector } from "@/state/redux";
 import { usePathname, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
+import { useGetNeighbourhoodsQuery } from "@/state/api";
+
 import { debounce } from "lodash";
-import { cleanParams, cn, formatPriceValue } from "@/lib/utils";
+import { cleanParams, cn, formatEnumString, formatPriceValue } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Filter, Grid, List, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -31,6 +33,7 @@ const FiltersBar = () => {
     (state) => state.global.isFiltersFullOpen
   );
   const viewMode = useAppSelector((state) => state.global.viewMode);
+  const {data: bairros = []} = useGetNeighbourhoodsQuery(filters.offer || "rent");
   const [searchInput, setSearchInput] = useState(filters.location);
 
   useEffect(() => { setSearchInput(filters.location); }, [filters.location]);
@@ -79,32 +82,14 @@ const FiltersBar = () => {
   };
 
   const handleLocationSearch = async () => {
-    if (!process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN) { dispatch(setFilters({ location: searchInput })); return; }
-    try {
-      const response = await fetch(
-        `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(
-          searchInput
-        )}.json?access_token=${
-          process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN
-        }&country=mz&language=pt&fuzzyMatch=true`
-      );
-      const data = await response.json();
-      if (data.features && data.features.length > 0) {
-        const [lng, lat] = data.features[0].center;
-        dispatch(
-          setFilters({
-            location: searchInput,
-            coordinates: [lng, lat],
-          })
-        );
-      }
-    } catch (err) {
-      console.error("Error search location:", err);
-    }
+    const location = searchInput.trim();
+    const newFilters = { ...filters, location, coordinates: null };
+    dispatch(setFilters(newFilters));
+    updateURL(newFilters);
   };
 
   return (
-    <div className="flex flex-wrap justify-between items-center w-full py-5">
+    <div className="sc-tools">
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-4 p-2">
         <select aria-label="Modalidade" className="rounded-xl border border-primary-400 px-3 py-2"
@@ -119,22 +104,24 @@ const FiltersBar = () => {
             "gap-2 rounded-xl border-primary-400 hover:bg-primary-500 hover:text-primary-100",
             isFiltersFullOpen && "bg-primary-700 text-primary-100"
           )}
-          onClick={() => dispatch(toggleFiltersFullOpen())}
+          aria-expanded={isFiltersFullOpen} onClick={() => dispatch(toggleFiltersFullOpen())}
         >
           <Filter className="w-4 h-4" />
-          <span>Todos os filtros</span>
+          <span>{isFiltersFullOpen ? "Fechar filtros" : "Todos os filtros"}</span>
         </Button>
 
         {/* Search Location */}
         <div className="flex items-center">
-          <Input
-            placeholder="Cidade ou bairro"
+          <datalist id="search-bairros">{bairros.map(name => <option key={name} value={name} />)}</datalist>
+          <Input list="search-bairros"
+            aria-label="Cidade ou bairro" onKeyDown={e => { if (e.key === "Enter") handleLocationSearch() }} placeholder="Cidade ou bairro"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             className="w-40 rounded-l-xl rounded-r-none border-primary-400 border-r-0"
           />
           <Button
-            onClick={handleLocationSearch}
+            aria-label="Pesquisar localização"
+              onClick={handleLocationSearch}
             className={`rounded-r-xl rounded-l-none border-l-none border-primary-400 shadow-none 
               border hover:bg-primary-700 hover:text-primary-50`}
           >
@@ -197,14 +184,14 @@ const FiltersBar = () => {
             onValueChange={(value) => handleFilterChange("beds", value, null)}
           >
             <SelectTrigger className="w-26 rounded-xl border-primary-400">
-              <SelectValue placeholder="Beds" />
+              <SelectValue placeholder="Quartos" />
             </SelectTrigger>
             <SelectContent className="bg-white">
               <SelectItem value="any">Quartos</SelectItem>
-              <SelectItem value="1">1+ bed</SelectItem>
-              <SelectItem value="2">2+ beds</SelectItem>
-              <SelectItem value="3">3+ beds</SelectItem>
-              <SelectItem value="4">4+ beds</SelectItem>
+              <SelectItem value="1">1+ quarto</SelectItem>
+              <SelectItem value="2">2+ quartos</SelectItem>
+              <SelectItem value="3">3+ quartos</SelectItem>
+              <SelectItem value="4">4+ quartos</SelectItem>
             </SelectContent>
           </Select>
 
@@ -214,13 +201,13 @@ const FiltersBar = () => {
             onValueChange={(value) => handleFilterChange("baths", value, null)}
           >
             <SelectTrigger className="w-26 rounded-xl border-primary-400">
-              <SelectValue placeholder="Baths" />
+              <SelectValue placeholder="Casas de banho" />
             </SelectTrigger>
             <SelectContent className="bg-white">
               <SelectItem value="any">Casas de banho</SelectItem>
-              <SelectItem value="1">1+ bath</SelectItem>
-              <SelectItem value="2">2+ baths</SelectItem>
-              <SelectItem value="3">3+ baths</SelectItem>
+              <SelectItem value="1">1+ casa de banho</SelectItem>
+              <SelectItem value="2">2+ casas de banho</SelectItem>
+              <SelectItem value="3">3+ casas de banho</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -233,7 +220,7 @@ const FiltersBar = () => {
           }
         >
           <SelectTrigger className="w-32 rounded-xl border-primary-400">
-            <SelectValue placeholder="Home Type" />
+            <SelectValue placeholder="Tipo de imóvel" />
           </SelectTrigger>
           <SelectContent className="bg-white">
             <SelectItem value="any">Tipo de imóvel</SelectItem>
@@ -241,7 +228,7 @@ const FiltersBar = () => {
               <SelectItem key={type} value={type}>
                 <div className="flex items-center">
                   <Icon className="w-4 h-4 mr-2" />
-                  <span>{type}</span>
+                  <span>{formatEnumString(type)}</span>
                 </div>
               </SelectItem>
             ))}
@@ -258,6 +245,7 @@ const FiltersBar = () => {
               "px-3 py-1 rounded-none rounded-l-xl hover:bg-primary-600 hover:text-primary-50",
               viewMode === "list" ? "bg-primary-700 text-primary-50" : ""
             )}
+            aria-label="Apresentar em lista"
             onClick={() => dispatch(setViewMode("list"))}
           >
             <List className="w-5 h-5" />
@@ -268,6 +256,7 @@ const FiltersBar = () => {
               "px-3 py-1 rounded-none rounded-r-xl hover:bg-primary-600 hover:text-primary-50",
               viewMode === "grid" ? "bg-primary-700 text-primary-50" : ""
             )}
+            aria-label="Apresentar em grelha"
             onClick={() => dispatch(setViewMode("grid"))}
           >
             <Grid className="w-5 h-5" />
