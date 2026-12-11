@@ -343,3 +343,13 @@ body { font: 1rem/1.5 "Segoe UI",system-ui,sans-serif; color:#102e4b }
   }
   button:active {scale:.98}
 }
+.sc-dashboard .dashboard-container {max-width:1500px;margin-inline:auto}
+.sc-dashboard form input,.sc-dashboard textarea {font-size:16px}
+.sc-auth {min-height:100svh;background:#f3f6f8;display:grid;align-items:center}
+.sc-auth [data-amplify-container] {background:white;width:min(100%,470px)!important;min-width:0}
+.sc-auth [data-amplify-authenticator][data-variation="default"] {height:auto;padding:24px 12px!important;min-width:0}
+.sc-auth input {font-size:16px}
+@media(min-width:1000px){
+  .sc-auth {grid-template-columns:44% 56%}
+  .sc-auth:before {content:"";background:center/cover url(/landing-call-to-action.jpg);height:100%;min-height:100svh}
+}

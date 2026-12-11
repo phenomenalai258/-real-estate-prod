@@ -42,16 +42,13 @@ if (authConfigured) Amplify.configure({
 const components = {
   Header() {
     return (
-      <View className="mt-4 mb-7">
-        <Image src="/socasas-logo.jpg" alt="SÓ CASAS" width={72} height={72} className="mx-auto rounded-full" />
+      <View className="text-center mb-6"><Link href="/" aria-label="Voltar ao Só Casas">
+        <Image src="/socasas-logo.jpg" alt="SÓ CASAS" width={72} height={72} className="mx-auto rounded-2xl mb-3" /></Link>
         <Heading level={3} className="!text-2xl !font-bold">
-          socasas
-          <span className="text-secondary-500 font-light hover:!text-primary-300">
-
-          </span>
+          Só Casas
         </Heading>
         <p className="text-muted-foreground mt-2">
-          <span className="font-bold">Bem-vindo!</span> Inicie sessão para continuar
+          Uma conta para procurar e publicar imóveis.
         </p>
       </View>
     );
@@ -180,7 +177,7 @@ const Auth = ({ children }: { children: React.ReactNode }) => {
   if (!authConfigured) return <div className="mx-auto max-w-xl p-10"><h1 className="text-2xl font-bold">Contas ainda indisponíveis</h1><p className="mt-4">O registo e o início de sessão estarão disponíveis quando o serviço de contas estiver configurado.</p><Link className="inline-block mt-6 underline" href="/">Voltar à página inicial</Link></div>;
 
   return (
-    <div className="h-full">
+    <div className={isAuthPage ? "sc-auth" : "h-full"}>
       <Authenticator
         initialState={pathname.includes("signup") ? "signUp" : "signIn"}
         components={components}

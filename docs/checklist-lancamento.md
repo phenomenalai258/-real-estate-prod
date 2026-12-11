@@ -67,3 +67,5 @@ Cada conta pode mudar de actividade, incluindo contas antigas. Os pedidos e anú
 - [x] Compilação local, TypeScript, ESLint e sete testes dos formulários. Revisão visual da capa e filtros a 390 e 1440 px no navegador integrado, sem API local.
 - [ ] Validar no ambiente privado com os anúncios e a conta activa. Testes de navegador configurados para 320, 390, 768, 1024 e 1440 px no GitHub. O Windows bloqueou o arranque local do Playwright.
 - [ ] Substituir capas de baixa resolução e retirar os dez anúncios de demonstração antes do lançamento, com autorização.
+- [x] GitHub Actions 48724345217 passou nas três áreas. O navegador testou venda, arrendamento e as cinco larguras com dados simulados.
+- [x] Ajustados registo, painel, favoritos, publicação, candidaturas e administração. TypeScript e ESLint locais sem erros.

@@ -117,7 +117,7 @@ const NewProperty = () => {
         title="Publicar imóvel"
         subtitle="Adicione as fotografias, localização e condições de venda ou arrendamento"
       />
-      <div className="bg-white rounded-xl p-6">
+      <div className="bg-white border rounded-2xl p-3 md:p-6 max-w-4xl mx-auto">
         <Form {...form}>
           <>
           {preview && <section aria-label="Pré-visualização" className="mx-auto max-w-md space-y-4">
@@ -133,7 +133,7 @@ const NewProperty = () => {
           </section>}
           <form hidden={Boolean(preview)}
             onSubmit={form.handleSubmit(data => { setPreview(data); window.scrollTo(0, 0); })}
-            className="p-4 space-y-10"
+            className="p-1 md:p-4 space-y-10"
           >
             {hasDraft && <Button type="button" variant="outline" onClick={async () => {
               try {
@@ -195,7 +195,7 @@ const NewProperty = () => {
             {/* Property Details */}
             <div className="space-y-6">
               <h2 className="text-lg font-semibold mb-4">Detalhes do imóvel</h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 <CustomFormField
                   name="beds"
                   label="Quartos"

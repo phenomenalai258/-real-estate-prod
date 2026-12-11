@@ -27,15 +27,15 @@ export default function Administration() {
 
   if (loadingUser) return <p className="p-8">A verificar o acesso…</p>;
   if (!user?.isAdmin) return <p className="p-8">Área reservada à administração.</p>;
-  return <section className="mx-auto w-full max-w-4xl space-y-6 p-6">
+  return <section className="mx-auto w-full max-w-5xl space-y-6 px-4 py-9 break-words">
     <h1 className="text-3xl font-bold">Administração</h1>
     <p role="status">{notice}</p>
     {error ? <p role="alert">Falha ao carregar os anúncios. <button className="underline" onClick={refetch}>Tentar novamente</button></p> :
       !report ? <p>A carregar…</p> : <>
-        <p>{report.owners} proprietários · {report.interested} interessados · {report.applications} candidaturas e contactos</p>
+        <div className="grid gap-4 sm:grid-cols-3 rounded-2xl bg-primary-700 text-white p-6">{[[report.owners,"Proprietários"],[report.interested,"Interessados"],[report.applications,"Candidaturas e contactos"]].map(([count,label]) => <div key={label}><strong className="block text-3xl">{count}</strong>{label}</div>)}</div>
         <h2 className="text-xl font-semibold">Anúncios</h2>
         {report.properties.length === 0 && <p>Sem anúncios nesta página.</p>}
-        {report.properties.map(p => <article key={p.id} className="space-y-2 rounded-lg border p-4">
+        {report.properties.map(p => <article key={p.id} className="space-y-3 rounded-2xl border p-5 md:p-7 shadow-sm">
           <h3 className="font-semibold">{p.name}</h3>
           <p>{p.manager.name} · {formatListingPrice(p)} · {p._count.applications} pedidos</p>
           <p>{p.isSuspended ? "Suspenso pela administração" : p.isPublished ? "Publicado" : "Retirado pelo proprietário"}</p>
